@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bubble Stability Training Lab</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="app-header">
+    <div>
+      <p class="eyebrow">Grade 8 microscopy training</p>
+      <h1>Bubble Stability Training Lab</h1>
+      <p class="intro">Play through six quick missions to practice spotting bubble density, size, coalescence, drainage, collapse, and whether model-predicted frames look physically plausible.</p>
+    </div>
+    <section class="score-panel" aria-label="Training progress">
+      <span class="score-label">Expert points</span>
+      <strong id="score">0</strong>
+      <span id="rank">New observer</span>
+      <span id="savedStatus" class="saved-status">Score saved locally</span>
+      <div class="score-actions">
+        <button id="playIntro" class="small-button">Intro</button>
+        <button id="resetScore" class="small-button">Reset</button>
+      </div>
+    </section>
+  </header>
+
+  <section id="introOverlay" class="intro-overlay" aria-labelledby="introTitle" aria-modal="true" role="dialog">
+    <div class="intro-modal">
+      <canvas id="introCanvas" width="720" height="400" aria-label="Animated bubble stability intro"></canvas>
+      <div class="intro-script">
+        <p class="eyebrow">60 second mission briefing</p>
+        <h2 id="introTitle">How to read a bubble frame</h2>
+        <p id="introCaption">First, scan how crowded the bubbles are. Packed tiny bubbles can mean a fresh, dense foam.</p>
+        <div class="intro-progress" aria-hidden="true"><span id="introProgress"></span></div>
+        <div class="button-row">
+          <button id="skipIntro">Start training</button>
+          <button id="replayIntro" class="secondary">Replay</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main>
+    <nav class="module-tabs" aria-label="Tutorial modules">
+      <button class="tab active" data-module="detective">Bubble Detective</button>
+      <button class="tab" data-module="stable">Stable or Unstable?</button>
+      <button class="tab" data-module="change">Find the Change</button>
+      <button class="tab" data-module="duel">Prediction Duel</button>
+      <button class="tab" data-module="bingo">Traits Bingo</button>
+      <button class="tab" data-module="judge">Model Judge</button>
+      <button class="tab" data-module="science">Science Background</button>
+      <button class="tab" data-module="report">Daily Report</button>
+      <button class="tab" data-module="mastery">Mastery Test</button>
+    </nav>
+
+    <section id="detective" class="module active">
+      <div class="module-copy">
+        <h2>Bubble Detective</h2>
+        <p>Look at one microscopy-style image. Choose the trait that best describes what you see.</p>
+      </div>
+      <div class="game-grid two">
+        <canvas id="detectiveCanvas" width="520" height="360" aria-label="Synthetic bubble microscopy image"></canvas>
+        <div class="control-card">
+          <p id="detectivePaperHint" class="paper-hint"></p>
+          <p id="detectivePrompt" class="challenge"></p>
+          <div id="detectiveOptions" class="button-stack"></div>
+          <p id="detectiveFeedback" class="feedback" aria-live="polite"></p>
+          <button id="newDetective" class="secondary">New case</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="stable" class="module">
+      <div class="module-copy">
+        <h2>Stable or Unstable?</h2>
+        <p>Stable foams usually keep many separate bubbles with fairly even shapes. Unstable foams show merging, thinning liquid channels, or collapse zones.</p>
+      </div>
+      <div class="game-grid two">
+        <canvas id="stableCanvas" width="520" height="360" aria-label="Bubble stability challenge image"></canvas>
+        <div class="control-card">
+          <p class="challenge">Is this foam behaving like it is stable or unstable?</p>
+          <div class="button-row">
+            <button data-stable-answer="stable">Stable</button>
+            <button data-stable-answer="unstable">Unstable</button>
+          </div>
+          <p id="stableFeedback" class="feedback" aria-live="polite"></p>
+          <button id="newStable" class="secondary">Try another</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="change" class="module">
+      <div class="module-copy">
+        <h2>Find the Change</h2>
+        <p>Compare two frames. Your job is to notice what changed over time.</p>
+      </div>
+      <div class="game-grid three">
+        <figure>
+          <canvas id="changeBefore" width="360" height="300" aria-label="Earlier bubble frame"></canvas>
+          <figcaption>Earlier frame</figcaption>
+        </figure>
+        <figure>
+          <canvas id="changeAfter" width="360" height="300" aria-label="Later bubble frame"></canvas>
+          <figcaption>Later frame</figcaption>
+        </figure>
+        <div class="control-card">
+          <p id="changePaperHint" class="paper-hint"></p>
+          <p class="challenge">What is the biggest change?</p>
+          <div id="changeOptions" class="button-stack"></div>
+          <p id="changeFeedback" class="feedback" aria-live="polite"></p>
+          <button id="newChange" class="secondary">New pair</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="duel" class="module">
+      <div class="module-copy">
+        <h2>Prediction Duel</h2>
+        <p>Two model predictions compete. Pick the one that looks more physically possible as the next frame.</p>
+      </div>
+      <div class="duel-layout">
+        <p id="duelPaperHint" class="paper-hint center"></p>
+        <figure>
+          <canvas id="duelStart" width="520" height="280" aria-label="Starting frame"></canvas>
+          <figcaption>Starting frame</figcaption>
+        </figure>
+        <div class="game-grid two">
+          <button class="image-choice" data-duel-answer="A">
+            <canvas id="duelA" width="420" height="280" aria-label="Prediction A"></canvas>
+            <span>Prediction A</span>
+          </button>
+          <button class="image-choice" data-duel-answer="B">
+            <canvas id="duelB" width="420" height="280" aria-label="Prediction B"></canvas>
+            <span>Prediction B</span>
+          </button>
+        </div>
+        <p id="duelFeedback" class="feedback center" aria-live="polite"></p>
+        <button id="newDuel" class="secondary center-button">New duel</button>
+      </div>
+    </section>
+
+    <section id="bingo" class="module">
+      <div class="module-copy">
+        <h2>Bubble Traits Bingo</h2>
+        <p>Tap traits you can spot in the image. Complete a row, column, or diagonal to win the board.</p>
+      </div>
+      <div class="game-grid two">
+        <canvas id="bingoCanvas" width="520" height="360" aria-label="Bubble image for bingo"></canvas>
+        <div>
+          <p id="bingoPaperHint" class="paper-hint"></p>
+          <div id="bingoBoard" class="bingo-board"></div>
+          <p id="bingoFeedback" class="feedback" aria-live="polite"></p>
+          <button id="newBingo" class="secondary">New board</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="judge" class="module">
+      <div class="module-copy">
+        <h2>Model Judge</h2>
+        <p>Use the same checks you would use when reviewing real image predictors: did the bubbles change in a believable way?</p>
+      </div>
+      <div class="game-grid three">
+        <figure>
+          <canvas id="judgeActual" width="360" height="300" aria-label="Actual later frame"></canvas>
+          <figcaption>Actual frame</figcaption>
+        </figure>
+        <figure>
+          <canvas id="judgePredicted" width="360" height="300" aria-label="Predicted later frame"></canvas>
+          <figcaption>Predicted frame</figcaption>
+        </figure>
+        <div class="control-card">
+          <p id="judgePaperHint" class="paper-hint"></p>
+          <fieldset>
+            <legend>Judge checklist</legend>
+            <label><input type="checkbox" value="size"> Bubble sizes make sense</label>
+            <label><input type="checkbox" value="density"> Bubble density is believable</label>
+            <label><input type="checkbox" value="merge"> Merging or collapse is realistic</label>
+            <label><input type="checkbox" value="drainage"> Drainage pattern looks possible</label>
+          </fieldset>
+          <div class="button-row">
+            <button data-judge-answer="plausible">Plausible</button>
+            <button data-judge-answer="not">Not plausible</button>
+          </div>
+          <p id="judgeFeedback" class="feedback" aria-live="polite"></p>
+          <button id="newJudge" class="secondary">New review</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="science" class="module">
+      <div class="module-copy">
+        <h2>Science Background</h2>
+        <p>Learn the paper-based science with quick True or False cards. Guess first, then reveal the right answer and a short explanation.</p>
+      </div>
+      <div id="paperMissionGrid" class="paper-mission-grid" aria-label="Science background true or false cards"></div>
+      <p id="paperMissionFeedback" class="feedback" aria-live="polite"></p>
+      <button id="resetPaperMissions" class="secondary">Shuffle science cards</button>
+    </section>
+
+    <section id="report" class="module">
+      <div class="module-copy">
+        <h2>Daily Practice Report</h2>
+        <p>Generate a short update she can send to her supervisor after practice.</p>
+      </div>
+      <div class="report-layout">
+        <div class="report-summary" aria-label="Daily practice summary">
+          <div>
+            <span>Today score</span>
+            <strong id="reportScore">0</strong>
+          </div>
+          <div>
+            <span>Questions answered</span>
+            <strong id="reportAttempts">0</strong>
+          </div>
+          <div>
+            <span>Accuracy</span>
+            <strong id="reportAccuracy">0%</strong>
+          </div>
+          <div>
+            <span>Modules practiced</span>
+            <strong id="reportModules">0</strong>
+          </div>
+        </div>
+        <label class="note-field">
+          Optional note for supervisor
+          <textarea id="supervisorNote" rows="4" placeholder="Example: I want more practice spotting drainage vs collapse."></textarea>
+        </label>
+        <textarea id="reportText" class="report-text" rows="13" aria-label="Generated supervisor report" readonly></textarea>
+        <div class="button-row">
+          <button id="generateReport">Generate report</button>
+          <button id="copyReport" class="secondary">Copy</button>
+          <button id="downloadReport" class="secondary">Download .txt</button>
+          <button id="clearPracticeLog" class="secondary">Clear today's log</button>
+        </div>
+        <p id="reportFeedback" class="feedback" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section id="mastery" class="module">
+      <div class="module-copy">
+        <h2>Mastery Test</h2>
+        <p>When she is ready, she can take the 10-question Level 2 mastery test. The passing standard is 100%, with shuffled retakes until every core concept is mastered before moving to the next level.</p>
+      </div>
+      <div class="test-launch">
+        <div>
+          <p class="challenge">Timesheet validation and certificate</p>
+          <ul>
+            <li>10 shuffled visual questions</li>
+            <li>Level 2 science questions based on foam-stability literature</li>
+            <li>Right or wrong feedback with the correct answer</li>
+            <li>Supervisor-ready PDF report</li>
+            <li>Certificate unlocked at 100% mastery</li>
+          </ul>
+        </div>
+        <div class="button-stack">
+          <a class="button-link primary-link" href="intern-test.html">Open mastery test</a>
+          <a class="button-link" href="intern-test.html#certificate">Certificate page</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <aside class="cheat-sheet" aria-label="Bubble stability cheat sheet">
+    <h2>Visual Expert Cheat Sheet</h2>
+    <ul>
+      <li><strong>High density:</strong> many bubbles packed together.</li>
+      <li><strong>Large bubbles:</strong> fewer, wider circles; often a sign of coalescence.</li>
+      <li><strong>Coalescence:</strong> bubbles merge, making bigger irregular bubbles.</li>
+      <li><strong>Drainage:</strong> liquid channels thin out; dark gaps or streaks grow.</li>
+      <li><strong>Collapse:</strong> empty patches appear where bubbles disappear.</li>
+      <li><strong>Plausible prediction:</strong> changes are gradual, not magically shuffled.</li>
+    </ul>
+  </aside>
+
+  <script src="app.js"></script>
+</body>
+</html>

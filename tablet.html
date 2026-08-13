@@ -1,0 +1,1813 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bubble Stability Training Lab - Tablet</title>
+  <style>
+:root {
+  color-scheme: light;
+  --bg: #eef7f4;
+  --ink: #1d2b2a;
+  --muted: #52615f;
+  --panel: #ffffff;
+  --panel-2: #e7f0fb;
+  --line: #b9cbc8;
+  --accent: #0d7c79;
+  --accent-2: #b85d2f;
+  --good: #23734c;
+  --bad: #9b3430;
+  --focus: #184e77;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: radial-gradient(circle at 12% 8%, #f8fffd 0 18rem, transparent 18rem), var(--bg);
+  color: var(--ink);
+  -webkit-text-size-adjust: 100%;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--ink);
+  min-height: 44px;
+  padding: 0.75rem 0.9rem;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 120ms ease, border-color 120ms ease, background 120ms ease;
+}
+
+button:hover {
+  transform: translateY(-1px);
+  border-color: var(--accent);
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.app-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1.25rem;
+  align-items: end;
+  padding: 2rem clamp(1rem, 4vw, 3rem) 1.2rem;
+}
+
+.eyebrow {
+  margin: 0 0 0.35rem;
+  color: var(--accent);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.78rem;
+}
+
+h1,
+h2,
+p {
+  margin-top: 0;
+}
+
+h1 {
+  margin-bottom: 0.55rem;
+  font-size: 3.8rem;
+  line-height: 0.95;
+  letter-spacing: 0;
+}
+
+h2 {
+  margin-bottom: 0.45rem;
+  font-size: 1.7rem;
+}
+
+.intro {
+  max-width: 62rem;
+  color: var(--muted);
+  font-size: 1.05rem;
+}
+
+.score-panel {
+  min-width: 11rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  padding: 1rem;
+  box-shadow: 0 12px 28px rgb(29 43 42 / 0.08);
+}
+
+.score-label,
+.score-panel span:last-child {
+  display: block;
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+
+.score-panel strong {
+  display: block;
+  font-size: 2.1rem;
+}
+
+.saved-status {
+  display: block;
+  min-height: 1.2rem;
+  margin-top: 0.25rem;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.score-actions {
+  display: flex;
+  gap: 0.45rem;
+  margin-top: 0.65rem;
+}
+
+.small-button {
+  padding: 0.42rem 0.58rem;
+  font-size: 0.86rem;
+}
+
+.intro-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgb(29 43 42 / 0.64);
+  overflow: auto;
+}
+
+.intro-overlay.active {
+  display: flex;
+}
+
+.intro-modal {
+  display: grid;
+  grid-template-columns: minmax(18rem, 1.2fr) minmax(16rem, 0.8fr);
+  gap: 1rem;
+  width: min(58rem, 100%);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  padding: 1rem;
+  box-shadow: 0 22px 60px rgb(29 43 42 / 0.28);
+}
+
+.intro-script {
+  display: flex;
+  min-height: 100%;
+  flex-direction: column;
+}
+
+.intro-script h2 {
+  margin-bottom: 0.6rem;
+}
+
+.intro-script .button-row {
+  margin-top: auto;
+}
+
+.intro-progress {
+  height: 0.65rem;
+  margin: 0.8rem 0 1rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--panel-2);
+}
+
+.intro-progress span {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: var(--accent);
+}
+
+main {
+  padding: 0 clamp(1rem, 4vw, 3rem) 1.5rem;
+}
+
+.module-tabs {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  padding-bottom: 0.7rem;
+  margin-bottom: 1rem;
+}
+
+.tab {
+  white-space: nowrap;
+}
+
+.tab.active,
+button.primary {
+  color: #ffffff;
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.module {
+  display: none;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgb(255 255 255 / 0.72);
+  padding: clamp(1rem, 3vw, 1.4rem);
+}
+
+.module.active {
+  display: block;
+}
+
+.module-copy {
+  max-width: 62rem;
+  margin-bottom: 1rem;
+}
+
+.module-copy p {
+  color: var(--muted);
+}
+
+.game-grid {
+  display: grid;
+  gap: 1rem;
+  align-items: start;
+}
+
+.game-grid.two {
+  grid-template-columns: minmax(18rem, 1fr) minmax(16rem, 0.7fr);
+}
+
+.game-grid.three {
+  grid-template-columns: minmax(14rem, 1fr) minmax(14rem, 1fr) minmax(16rem, 0.8fr);
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #dce9e6;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+figure {
+  margin: 0;
+}
+
+figcaption {
+  margin-top: 0.35rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.control-card {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  padding: 1rem;
+}
+
+.challenge {
+  font-weight: 700;
+}
+
+.paper-hint {
+  margin: 0 0 0.75rem;
+  border-left: 4px solid var(--accent-2);
+  background: #fff8ed;
+  padding: 0.65rem 0.75rem;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.button-stack,
+.button-row {
+  display: flex;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+}
+
+.button-stack {
+  flex-direction: column;
+}
+
+.secondary {
+  margin-top: 0.8rem;
+  background: var(--panel-2);
+}
+
+.feedback {
+  min-height: 3.2rem;
+  margin: 0.8rem 0 0;
+  color: var(--muted);
+}
+
+.feedback.good {
+  color: var(--good);
+  font-weight: 700;
+}
+
+.feedback.bad {
+  color: var(--bad);
+  font-weight: 700;
+}
+
+.duel-layout {
+  display: grid;
+  gap: 1rem;
+}
+
+.image-choice {
+  padding: 0.5rem;
+  text-align: left;
+}
+
+.image-choice span {
+  display: block;
+  padding: 0.45rem 0.25rem 0.1rem;
+  font-weight: 700;
+}
+
+.center {
+  text-align: center;
+}
+
+.center-button {
+  justify-self: center;
+}
+
+.bingo-board {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.bingo-board button {
+  min-height: 5rem;
+  padding: 0.6rem;
+  font-weight: 700;
+}
+
+.bingo-board button.marked {
+  background: #ffefd6;
+  border-color: var(--accent-2);
+}
+
+.paper-mission-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.paper-mission {
+  display: grid;
+  gap: 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: linear-gradient(180deg, #ffffff, #f7fbfa);
+  padding: 1.1rem;
+  min-height: 18rem;
+  align-content: start;
+}
+
+.paper-mission img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  object-fit: cover;
+  background: #090c36;
+}
+
+.paper-mission h3 {
+  margin: 0;
+  font-size: clamp(1rem, 1.8vw, 1.2rem);
+  line-height: 1.25;
+}
+
+.paper-mission.locked {
+  border-color: rgb(35 115 76 / 0.45);
+  background: #f3fbf6;
+}
+
+.paper-mission.locked img {
+  opacity: 0.82;
+}
+
+.mission-status {
+  margin: 0;
+  min-height: 1.4rem;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.mission-status.good {
+  color: var(--good);
+}
+
+.mission-status.bad {
+  color: var(--bad);
+}
+
+.true-false-actions button {
+  flex: 1 1 8rem;
+  font-weight: 800;
+}
+
+.science-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.8rem;
+}
+
+.science-grid article,
+.science-note {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  padding: 1rem;
+}
+
+.science-grid h3 {
+  margin: 0 0 0.45rem;
+  font-size: 1.05rem;
+}
+
+.science-grid p,
+.science-note p {
+  margin-bottom: 0;
+  color: var(--muted);
+}
+
+.science-note {
+  margin-top: 1rem;
+  background: #fff8ed;
+}
+
+.report-layout {
+  display: grid;
+  gap: 1rem;
+  max-width: 58rem;
+}
+
+.report-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.report-summary div {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  padding: 0.8rem;
+}
+
+.report-summary span {
+  display: block;
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+
+.report-summary strong {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 1.5rem;
+}
+
+.note-field {
+  display: grid;
+  gap: 0.4rem;
+  font-weight: 700;
+}
+
+textarea {
+  width: 100%;
+  resize: vertical;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--ink);
+  padding: 0.8rem;
+  font: inherit;
+}
+
+.report-text {
+  min-height: 16rem;
+  white-space: pre-wrap;
+}
+
+.test-launch {
+  display: grid;
+  grid-template-columns: minmax(18rem, 1fr) minmax(14rem, 0.4fr);
+  gap: 1rem;
+  align-items: start;
+  max-width: 54rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  padding: 1rem;
+}
+
+.test-launch ul {
+  margin: 0;
+  padding-left: 1.2rem;
+  color: var(--muted);
+}
+
+.button-link {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel-2);
+  color: var(--ink);
+  padding: 0.72rem 0.9rem;
+  text-decoration: none;
+  font-weight: 700;
+}
+
+.primary-link {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+fieldset {
+  display: grid;
+  gap: 0.65rem;
+  border: 0;
+  padding: 0;
+  margin: 0 0 1rem;
+}
+
+legend {
+  margin-bottom: 0.6rem;
+  font-weight: 700;
+}
+
+label {
+  display: flex;
+  gap: 0.45rem;
+  align-items: flex-start;
+}
+
+.cheat-sheet {
+  margin: 0 clamp(1rem, 4vw, 3rem) 2rem;
+  padding: 1.2rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff8ed;
+}
+
+.cheat-sheet ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.65rem 1.2rem;
+  padding-left: 1.1rem;
+  margin-bottom: 0;
+}
+
+@media (max-width: 920px) {
+  .app-header,
+  .intro-modal,
+  .game-grid.two,
+  .game-grid.three,
+  .test-launch {
+    grid-template-columns: 1fr;
+  }
+
+  .score-panel {
+    max-width: 18rem;
+  }
+
+  .report-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .paper-mission-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .cheat-sheet ul {
+    grid-template-columns: 1fr;
+  }
+
+  .science-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .app-header {
+    padding-top: 1.25rem;
+  }
+
+  h1 {
+    font-size: 2.2rem;
+  }
+
+  .module,
+  .intro-modal,
+  .control-card,
+  .cheat-sheet {
+    padding: 0.85rem;
+  }
+
+  .bingo-board button {
+    min-height: 4.3rem;
+    font-size: 0.88rem;
+  }
+
+  .report-summary {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (hover: none) {
+  button:hover {
+    transform: none;
+  }
+}
+
+</style>
+</head>
+<body>
+  <header class="app-header">
+    <div>
+      <p class="eyebrow">Grade 8 microscopy training</p>
+      <h1>Bubble Stability Training Lab</h1>
+      <p class="intro">Play through six quick missions to practice spotting bubble density, size, coalescence, drainage, collapse, and whether model-predicted frames look physically plausible.</p>
+    </div>
+    <section class="score-panel" aria-label="Training progress">
+      <span class="score-label">Expert points</span>
+      <strong id="score">0</strong>
+      <span id="rank">New observer</span>
+      <span id="savedStatus" class="saved-status">Score saved locally</span>
+      <div class="score-actions">
+        <button id="playIntro" class="small-button">Intro</button>
+        <button id="resetScore" class="small-button">Reset</button>
+      </div>
+    </section>
+  </header>
+
+  <section id="introOverlay" class="intro-overlay" aria-labelledby="introTitle" aria-modal="true" role="dialog">
+    <div class="intro-modal">
+      <canvas id="introCanvas" width="720" height="400" aria-label="Animated bubble stability intro"></canvas>
+      <div class="intro-script">
+        <p class="eyebrow">60 second mission briefing</p>
+        <h2 id="introTitle">How to read a bubble frame</h2>
+        <p id="introCaption">First, scan how crowded the bubbles are. Packed tiny bubbles can mean a fresh, dense foam.</p>
+        <div class="intro-progress" aria-hidden="true"><span id="introProgress"></span></div>
+        <div class="button-row">
+          <button id="skipIntro">Start training</button>
+          <button id="replayIntro" class="secondary">Replay</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main>
+    <nav class="module-tabs" aria-label="Tutorial modules">
+      <button class="tab active" data-module="detective">Bubble Detective</button>
+      <button class="tab" data-module="stable">Stable or Unstable?</button>
+      <button class="tab" data-module="change">Find the Change</button>
+      <button class="tab" data-module="duel">Prediction Duel</button>
+      <button class="tab" data-module="bingo">Traits Bingo</button>
+      <button class="tab" data-module="judge">Model Judge</button>
+      <button class="tab" data-module="science">Science Background</button>
+      <button class="tab" data-module="report">Daily Report</button>
+      <button class="tab" data-module="mastery">Mastery Test</button>
+    </nav>
+
+    <section id="detective" class="module active">
+      <div class="module-copy">
+        <h2>Bubble Detective</h2>
+        <p>Look at one microscopy-style image. Choose the trait that best describes what you see.</p>
+      </div>
+      <div class="game-grid two">
+        <canvas id="detectiveCanvas" width="520" height="360" aria-label="Synthetic bubble microscopy image"></canvas>
+        <div class="control-card">
+          <p id="detectivePaperHint" class="paper-hint"></p>
+          <p id="detectivePrompt" class="challenge"></p>
+          <div id="detectiveOptions" class="button-stack"></div>
+          <p id="detectiveFeedback" class="feedback" aria-live="polite"></p>
+          <button id="newDetective" class="secondary">New case</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="stable" class="module">
+      <div class="module-copy">
+        <h2>Stable or Unstable?</h2>
+        <p>Stable foams usually keep many separate bubbles with fairly even shapes. Unstable foams show merging, thinning liquid channels, or collapse zones.</p>
+      </div>
+      <div class="game-grid two">
+        <canvas id="stableCanvas" width="520" height="360" aria-label="Bubble stability challenge image"></canvas>
+        <div class="control-card">
+          <p class="challenge">Is this foam behaving like it is stable or unstable?</p>
+          <div class="button-row">
+            <button data-stable-answer="stable">Stable</button>
+            <button data-stable-answer="unstable">Unstable</button>
+          </div>
+          <p id="stableFeedback" class="feedback" aria-live="polite"></p>
+          <button id="newStable" class="secondary">Try another</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="change" class="module">
+      <div class="module-copy">
+        <h2>Find the Change</h2>
+        <p>Compare two frames. Your job is to notice what changed over time.</p>
+      </div>
+      <div class="game-grid three">
+        <figure>
+          <canvas id="changeBefore" width="360" height="300" aria-label="Earlier bubble frame"></canvas>
+          <figcaption>Earlier frame</figcaption>
+        </figure>
+        <figure>
+          <canvas id="changeAfter" width="360" height="300" aria-label="Later bubble frame"></canvas>
+          <figcaption>Later frame</figcaption>
+        </figure>
+        <div class="control-card">
+          <p id="changePaperHint" class="paper-hint"></p>
+          <p class="challenge">What is the biggest change?</p>
+          <div id="changeOptions" class="button-stack"></div>
+          <p id="changeFeedback" class="feedback" aria-live="polite"></p>
+          <button id="newChange" class="secondary">New pair</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="duel" class="module">
+      <div class="module-copy">
+        <h2>Prediction Duel</h2>
+        <p>Two model predictions compete. Pick the one that looks more physically possible as the next frame.</p>
+      </div>
+      <div class="duel-layout">
+        <p id="duelPaperHint" class="paper-hint center"></p>
+        <figure>
+          <canvas id="duelStart" width="520" height="280" aria-label="Starting frame"></canvas>
+          <figcaption>Starting frame</figcaption>
+        </figure>
+        <div class="game-grid two">
+          <button class="image-choice" data-duel-answer="A">
+            <canvas id="duelA" width="420" height="280" aria-label="Prediction A"></canvas>
+            <span>Prediction A</span>
+          </button>
+          <button class="image-choice" data-duel-answer="B">
+            <canvas id="duelB" width="420" height="280" aria-label="Prediction B"></canvas>
+            <span>Prediction B</span>
+          </button>
+        </div>
+        <p id="duelFeedback" class="feedback center" aria-live="polite"></p>
+        <button id="newDuel" class="secondary center-button">New duel</button>
+      </div>
+    </section>
+
+    <section id="bingo" class="module">
+      <div class="module-copy">
+        <h2>Bubble Traits Bingo</h2>
+        <p>Tap traits you can spot in the image. Complete a row, column, or diagonal to win the board.</p>
+      </div>
+      <div class="game-grid two">
+        <canvas id="bingoCanvas" width="520" height="360" aria-label="Bubble image for bingo"></canvas>
+        <div>
+          <p id="bingoPaperHint" class="paper-hint"></p>
+          <div id="bingoBoard" class="bingo-board"></div>
+          <p id="bingoFeedback" class="feedback" aria-live="polite"></p>
+          <button id="newBingo" class="secondary">New board</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="judge" class="module">
+      <div class="module-copy">
+        <h2>Model Judge</h2>
+        <p>Use the same checks you would use when reviewing real image predictors: did the bubbles change in a believable way?</p>
+      </div>
+      <div class="game-grid three">
+        <figure>
+          <canvas id="judgeActual" width="360" height="300" aria-label="Actual later frame"></canvas>
+          <figcaption>Actual frame</figcaption>
+        </figure>
+        <figure>
+          <canvas id="judgePredicted" width="360" height="300" aria-label="Predicted later frame"></canvas>
+          <figcaption>Predicted frame</figcaption>
+        </figure>
+        <div class="control-card">
+          <p id="judgePaperHint" class="paper-hint"></p>
+          <fieldset>
+            <legend>Judge checklist</legend>
+            <label><input type="checkbox" value="size"> Bubble sizes make sense</label>
+            <label><input type="checkbox" value="density"> Bubble density is believable</label>
+            <label><input type="checkbox" value="merge"> Merging or collapse is realistic</label>
+            <label><input type="checkbox" value="drainage"> Drainage pattern looks possible</label>
+          </fieldset>
+          <div class="button-row">
+            <button data-judge-answer="plausible">Plausible</button>
+            <button data-judge-answer="not">Not plausible</button>
+          </div>
+          <p id="judgeFeedback" class="feedback" aria-live="polite"></p>
+          <button id="newJudge" class="secondary">New review</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="science" class="module">
+      <div class="module-copy">
+        <h2>Science Background</h2>
+        <p>Learn the paper-based science with quick True or False cards. Guess first, then reveal the right answer and a short explanation.</p>
+      </div>
+      <div id="paperMissionGrid" class="paper-mission-grid" aria-label="Science background true or false cards"></div>
+      <p id="paperMissionFeedback" class="feedback" aria-live="polite"></p>
+      <button id="resetPaperMissions" class="secondary">Shuffle science cards</button>
+    </section>
+
+    <section id="report" class="module">
+      <div class="module-copy">
+        <h2>Daily Practice Report</h2>
+        <p>Generate a short update she can send to her supervisor after practice.</p>
+      </div>
+      <div class="report-layout">
+        <div class="report-summary" aria-label="Daily practice summary">
+          <div>
+            <span>Today score</span>
+            <strong id="reportScore">0</strong>
+          </div>
+          <div>
+            <span>Questions answered</span>
+            <strong id="reportAttempts">0</strong>
+          </div>
+          <div>
+            <span>Accuracy</span>
+            <strong id="reportAccuracy">0%</strong>
+          </div>
+          <div>
+            <span>Modules practiced</span>
+            <strong id="reportModules">0</strong>
+          </div>
+        </div>
+        <label class="note-field">
+          Optional note for supervisor
+          <textarea id="supervisorNote" rows="4" placeholder="Example: I want more practice spotting drainage vs collapse."></textarea>
+        </label>
+        <textarea id="reportText" class="report-text" rows="13" aria-label="Generated supervisor report" readonly></textarea>
+        <div class="button-row">
+          <button id="generateReport">Generate report</button>
+          <button id="copyReport" class="secondary">Copy</button>
+          <button id="downloadReport" class="secondary">Download .txt</button>
+          <button id="clearPracticeLog" class="secondary">Clear today's log</button>
+        </div>
+        <p id="reportFeedback" class="feedback" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section id="mastery" class="module">
+      <div class="module-copy">
+        <h2>Mastery Test</h2>
+        <p>When she is ready, she can take the 10-question Level 2 mastery test. The passing standard is 100%, with shuffled retakes until every core concept is mastered before moving to the next level.</p>
+      </div>
+      <div class="test-launch">
+        <div>
+          <p class="challenge">Timesheet validation and certificate</p>
+          <ul>
+            <li>10 shuffled visual questions</li>
+            <li>Level 2 science questions based on foam-stability literature</li>
+            <li>Right or wrong feedback with the correct answer</li>
+            <li>Supervisor-ready PDF report</li>
+            <li>Certificate unlocked at 100% mastery</li>
+          </ul>
+        </div>
+        <div class="button-stack">
+          <a class="button-link primary-link" href="intern-test.html">Open mastery test</a>
+          <a class="button-link" href="intern-test.html#certificate">Certificate page</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <aside class="cheat-sheet" aria-label="Bubble stability cheat sheet">
+    <h2>Visual Expert Cheat Sheet</h2>
+    <ul>
+      <li><strong>High density:</strong> many bubbles packed together.</li>
+      <li><strong>Large bubbles:</strong> fewer, wider circles; often a sign of coalescence.</li>
+      <li><strong>Coalescence:</strong> bubbles merge, making bigger irregular bubbles.</li>
+      <li><strong>Drainage:</strong> liquid channels thin out; dark gaps or streaks grow.</li>
+      <li><strong>Collapse:</strong> empty patches appear where bubbles disappear.</li>
+      <li><strong>Plausible prediction:</strong> changes are gradual, not magically shuffled.</li>
+    </ul>
+  </aside>
+
+  <script>
+const state = {
+  score: 0,
+  introTimer: null,
+  introStartedAt: 0,
+  introSeen: false,
+  dailyLog: null,
+  detective: null,
+  stable: null,
+  change: null,
+  duel: null,
+  bingo: null,
+  judge: null,
+  paperMissions: new Set()
+};
+
+const traits = [
+  "High density",
+  "Low density",
+  "Small bubbles",
+  "Large bubbles",
+  "Coalescence",
+  "Drainage",
+  "Collapse patch",
+  "Even sizes",
+  "Irregular shapes"
+];
+
+const modules = document.querySelectorAll(".module");
+const tabs = document.querySelectorAll(".tab");
+const scoreKey = "bubble-stability-score-v1";
+const introKey = "bubble-stability-intro-seen-v1";
+const practiceKey = "bubble-stability-practice-log-v1";
+const moduleNames = {
+  detective: "Bubble Detective",
+  stable: "Stable or Unstable?",
+  change: "Find the Change",
+  duel: "Prediction Duel",
+  bingo: "Bubble Traits Bingo",
+  judge: "Model Judge",
+  paper: "Science Background"
+};
+const paperHints = {
+  dense: "Paper clue: small, crowded bubbles can be a sign of strong starting foam, but stability still needs time.",
+  sparse: "Paper clue: fewer bubbles and more open space can mean the foam is losing structure.",
+  stable: "Paper clue: protected bubble walls help bubbles stay separate instead of merging.",
+  large: "Paper clue: over time, some bubbles can grow while smaller ones fade.",
+  coalesced: "Paper clue: when the wall between bubbles breaks, bubbles merge into larger shapes.",
+  drained: "Paper clue: drainage removes liquid from bubble walls and can make them easier to break.",
+  collapsed: "Paper clue: collapse often follows earlier warnings like drainage, wall thinning, or merging.",
+  shuffled: "Paper clue: time-lapse figures teach that believable changes happen step by step."
+};
+const paperMissions = [
+  {
+    id: "foam-solid",
+    title: "What A Foam Is",
+    image: "assets/true-false-cards/tiny-helper-card-05.jpg",
+    statement: "Foam is a solid substance found in yummy jello.",
+    answer: false,
+    explain: "Foam is mostly gas bubbles separated by thin liquid walls. Jello is a gel, not the same thing."
+  },
+  {
+    id: "foam-walls",
+    title: "What A Foam Is",
+    image: "assets/true-false-cards/tiny-helper-card-05.jpg",
+    statement: "In a microscope image, bubble walls and borders help show the foam structure.",
+    answer: true,
+    explain: "The thin liquid walls between bubbles are important clues for judging structure."
+  },
+  {
+    id: "tiny-helpers",
+    title: "Paper 1: Tiny Helpers",
+    image: "assets/true-false-cards/tiny-helper-card-01.jpg",
+    statement: "Some tiny particles can help protect bubble walls.",
+    answer: true,
+    explain: "Tiny particles can gather near bubble walls like a protective crowd and slow merging."
+  },
+  {
+    id: "helper-forever",
+    title: "Bubble Helpers",
+    image: "assets/true-false-cards/tiny-helper-card-08.jpg",
+    statement: "If tiny particles help once, the foam will stay stable forever.",
+    answer: false,
+    explain: "Tiny particles can help, but foam can still drain, merge, or collapse over time."
+  },
+  {
+    id: "gas-choice",
+    title: "Paper 2: Gas Choice",
+    image: "assets/true-false-cards/tiny-helper-card-02.jpg",
+    statement: "Nitrogen foam and methane foam can behave differently.",
+    answer: true,
+    explain: "The gas used to make foam can change foam volume and how long it lasts."
+  },
+  {
+    id: "big-start",
+    title: "Half-Life And Gas Choice",
+    image: "assets/true-false-cards/tiny-helper-card-11.jpg",
+    statement: "The foam that starts biggest is always the most stable foam.",
+    answer: false,
+    explain: "A big starting foam can still shrink faster. Stability means watching what happens over time."
+  },
+  {
+    id: "timelapse",
+    title: "Paper 3: Bubble Time-Lapse",
+    image: "assets/true-false-cards/tiny-helper-card-03.jpg",
+    statement: "Time-lapse microscope images help us learn whether bubble changes happen step by step.",
+    answer: true,
+    explain: "This is useful for judging predicted frames. Believable predictions should change gradually."
+  },
+  {
+    id: "teleport",
+    title: "Watching Over Time",
+    image: "assets/true-false-cards/tiny-helper-card-12.jpg",
+    statement: "A good bubble prediction can randomly teleport bubbles between frames.",
+    answer: false,
+    explain: "Bubbles should not jump around randomly. A good prediction follows the previous frame."
+  },
+  {
+    id: "small-bubbles",
+    title: "Why Small Bubbles Matter",
+    image: "assets/true-false-cards/tiny-helper-card-07.jpg",
+    statement: "Stable foam often keeps many smaller bubbles separated for longer.",
+    answer: true,
+    explain: "Small separate bubbles can be a stable-looking clue, especially when they stay separated."
+  },
+  {
+    id: "growth-warning",
+    title: "Why Small Bubbles Matter",
+    image: "assets/true-false-cards/tiny-helper-card-07.jpg",
+    statement: "If bubbles grow too much or merge quickly, that can be a warning sign.",
+    answer: true,
+    explain: "Fast growth or merging can mean bubble walls are failing."
+  },
+  {
+    id: "drainage-good",
+    title: "How Foam Fails",
+    image: "assets/true-false-cards/tiny-helper-card-06.jpg",
+    statement: "Drainage always makes foam stronger.",
+    answer: false,
+    explain: "Drainage means liquid leaves bubble walls. Thin walls are easier to break."
+  },
+  {
+    id: "struggle",
+    title: "Paper 4: What Changes Stability",
+    image: "assets/true-false-cards/tiny-helper-card-04.jpg",
+    statement: "Salt, heat, oil, strong flow, and particle loss can make foam less stable.",
+    answer: true,
+    explain: "These conditions can lead to faster drainage, bigger bubbles, merging, or collapse."
+  },
+  {
+    id: "particle-size",
+    title: "Tiny Particle Clue",
+    image: "assets/true-false-cards/tiny-helper-card-13.jpg",
+    statement: "Particle size can affect how well bubble walls are protected.",
+    answer: true,
+    explain: "Very small particles can sometimes protect bubble walls better than larger particles."
+  },
+  {
+    id: "particle-loss",
+    title: "Particle Loss",
+    image: "assets/true-false-cards/tiny-helper-card-15.jpg",
+    statement: "If useful particles get stuck before reaching the bubbles, foam may become less stable.",
+    answer: true,
+    explain: "Fewer helpful particles means fewer protectors near the bubble walls."
+  },
+  {
+    id: "only-color",
+    title: "Useful Paper Figures",
+    image: "assets/true-false-cards/tiny-helper-card-16.jpg",
+    statement: "When judging bubble stability, only the image color matters.",
+    answer: false,
+    explain: "Look for density, size, drainage, wall thinning, merging, collapse, and frame-to-frame change."
+  },
+  {
+    id: "foam-generation",
+    title: "Foam Generation",
+    image: "assets/true-false-cards/tiny-helper-card-14.jpg",
+    statement: "Foam can form when gas and liquid move through narrow spaces.",
+    answer: true,
+    explain: "As flow continues, new bubbles and bubble walls can appear."
+  }
+];
+const realImageByKind = {
+  dense: {
+    animated: "assets/real-sequences/snaps/tablet/density-change-snap-tablet.jpg",
+    still: "assets/real-sequences/snaps/tablet/density-change-snap-tablet.jpg"
+  },
+  sparse: {
+    animated: "assets/real-sequences/snaps/tablet/density-change-snap-tablet.jpg",
+    still: "assets/real-sequences/snaps/tablet/density-change-snap-tablet.jpg"
+  },
+  stable: {
+    animated: "assets/real-sequences/snaps/tablet/prediction-continuity-snap-tablet.jpg",
+    still: "assets/real-sequences/snaps/tablet/prediction-continuity-snap-tablet.jpg"
+  },
+  large: {
+    animated: "assets/real-sequences/snaps/tablet/bubble-growth-snap-tablet.jpg",
+    still: "assets/real-sequences/snaps/tablet/bubble-growth-snap-tablet.jpg"
+  },
+  coalesced: {
+    animated: "assets/real-sequences/snaps/tablet/coalescence-candidate-snap-tablet.jpg",
+    still: "assets/real-sequences/snaps/tablet/coalescence-candidate-snap-tablet.jpg"
+  },
+  drained: {
+    animated: "assets/real-sequences/snaps/tablet/drainage-collapse-candidate-snap-tablet.jpg",
+    still: "assets/real-sequences/snaps/tablet/drainage-collapse-candidate-snap-tablet.jpg"
+  },
+  collapsed: {
+    animated: "assets/real-sequences/snaps/tablet/collapsed-still-tablet.jpg",
+    still: "assets/real-sequences/snaps/tablet/collapsed-still-tablet.jpg"
+  },
+  shuffled: {
+    animated: "assets/real-sequences/snaps/tablet/prediction-continuity-snap-tablet.jpg",
+    still: "assets/real-sequences/snaps/tablet/prediction-continuity-snap-tablet.jpg"
+  }
+};
+const realImageCache = {};
+const introSlides = [
+  {
+    caption: "First, scan how crowded the bubbles are. Packed tiny bubbles can mean a fresh, dense foam.",
+    kind: "dense"
+  },
+  {
+    caption: "Next, check bubble size. Bigger bubbles often appear when smaller bubbles merge.",
+    kind: "large"
+  },
+  {
+    caption: "Look for coalescence: stretched or lumpy bubbles are clues that walls between bubbles broke.",
+    kind: "coalesced"
+  },
+  {
+    caption: "Drainage shows up as darker thin channels where liquid has moved away.",
+    kind: "drained"
+  },
+  {
+    caption: "Collapse makes empty patches. A good prediction should show this gradually, not by magic.",
+    kind: "collapsed"
+  }
+];
+
+tabs.forEach((tab) => {
+  tab.addEventListener("click", () => {
+    tabs.forEach((item) => item.classList.remove("active"));
+    modules.forEach((item) => item.classList.remove("active"));
+    tab.classList.add("active");
+    document.getElementById(tab.dataset.module).classList.add("active");
+  });
+});
+
+function updateScore(points) {
+  state.score += points;
+  saveScore();
+  renderScore();
+  renderReportSummary();
+}
+
+function renderScore() {
+  document.getElementById("score").textContent = state.score;
+  const rank = state.score >= 120 ? "Prediction pro" : state.score >= 70 ? "Foam scout" : state.score >= 35 ? "Careful spotter" : "New observer";
+  document.getElementById("rank").textContent = rank;
+}
+
+function saveScore() {
+  try {
+    localStorage.setItem(scoreKey, JSON.stringify({ score: state.score, savedAt: Date.now() }));
+    showSavedStatus("Score saved locally");
+  } catch (error) {
+    showSavedStatus("Score could not be saved in this browser");
+  }
+}
+
+function loadScore() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(scoreKey));
+    if (saved && Number.isFinite(saved.score)) {
+      state.score = saved.score;
+      const date = saved.savedAt ? new Date(saved.savedAt).toLocaleDateString() : "before";
+      showSavedStatus(`Loaded saved score from ${date}`);
+    }
+  } catch (error) {
+    showSavedStatus("Starting a fresh score");
+  }
+  renderScore();
+}
+
+function resetSavedScore() {
+  state.score = 0;
+  try {
+    localStorage.removeItem(scoreKey);
+  } catch (error) {
+    // Some private browsing modes block local storage.
+  }
+  renderScore();
+  if (state.dailyLog) {
+    state.dailyLog.startingScore = 0;
+    savePracticeLog();
+    renderReportSummary();
+  }
+  showSavedStatus("Score reset");
+}
+
+function showSavedStatus(text) {
+  document.getElementById("savedStatus").textContent = text;
+}
+
+function todayKey() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function createEmptyDailyLog() {
+  return {
+    date: todayKey(),
+    startingScore: state.score,
+    attempts: 0,
+    correct: 0,
+    modules: {},
+    skills: {},
+    events: []
+  };
+}
+
+function loadPracticeLog() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(practiceKey));
+    state.dailyLog = saved && saved.date === todayKey() ? saved : createEmptyDailyLog();
+  } catch (error) {
+    state.dailyLog = createEmptyDailyLog();
+  }
+  renderReportSummary();
+}
+
+function savePracticeLog() {
+  try {
+    localStorage.setItem(practiceKey, JSON.stringify(state.dailyLog));
+  } catch (error) {
+    showSavedStatus("Practice log could not be saved");
+  }
+}
+
+function logPractice(moduleId, correct, skill, detail) {
+  if (!state.dailyLog || state.dailyLog.date !== todayKey()) {
+    state.dailyLog = createEmptyDailyLog();
+  }
+  const moduleName = moduleNames[moduleId];
+  state.dailyLog.attempts += 1;
+  if (correct) state.dailyLog.correct += 1;
+  state.dailyLog.modules[moduleName] = state.dailyLog.modules[moduleName] || { attempts: 0, correct: 0 };
+  state.dailyLog.modules[moduleName].attempts += 1;
+  if (correct) state.dailyLog.modules[moduleName].correct += 1;
+  state.dailyLog.skills[skill] = state.dailyLog.skills[skill] || { attempts: 0, correct: 0 };
+  state.dailyLog.skills[skill].attempts += 1;
+  if (correct) state.dailyLog.skills[skill].correct += 1;
+  state.dailyLog.events.push({
+    time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+    module: moduleName,
+    skill,
+    correct,
+    detail
+  });
+  state.dailyLog.events = state.dailyLog.events.slice(-40);
+  savePracticeLog();
+  renderReportSummary();
+}
+
+function renderReportSummary() {
+  if (!state.dailyLog) return;
+  const accuracy = state.dailyLog.attempts ? Math.round(state.dailyLog.correct / state.dailyLog.attempts * 100) : 0;
+  document.getElementById("reportScore").textContent = Math.max(0, state.score - state.dailyLog.startingScore);
+  document.getElementById("reportAttempts").textContent = state.dailyLog.attempts;
+  document.getElementById("reportAccuracy").textContent = `${accuracy}%`;
+  document.getElementById("reportModules").textContent = Object.keys(state.dailyLog.modules).length;
+}
+
+function topPracticedSkills() {
+  const entries = Object.entries(state.dailyLog.skills);
+  if (!entries.length) return "No skills practiced yet.";
+  return entries
+    .sort((a, b) => b[1].attempts - a[1].attempts)
+    .slice(0, 4)
+    .map(([skill, stats]) => `${skill} (${stats.correct}/${stats.attempts} correct)`)
+    .join(", ");
+}
+
+function moduleBreakdown() {
+  const entries = Object.entries(state.dailyLog.modules);
+  if (!entries.length) return "No modules completed yet.";
+  return entries
+    .map(([moduleName, stats]) => `- ${moduleName}: ${stats.correct}/${stats.attempts} correct`)
+    .join("\n");
+}
+
+function recentObservations() {
+  const events = state.dailyLog.events.slice(-5);
+  if (!events.length) return "- No practice answers logged yet.";
+  return events
+    .map((event) => `- ${event.time}: ${event.module}, ${event.skill}, ${event.correct ? "correct" : "needs review"} (${event.detail})`)
+    .join("\n");
+}
+
+function generateReportText() {
+  if (!state.dailyLog) state.dailyLog = createEmptyDailyLog();
+  const accuracy = state.dailyLog.attempts ? Math.round(state.dailyLog.correct / state.dailyLog.attempts * 100) : 0;
+  const earned = Math.max(0, state.score - state.dailyLog.startingScore);
+  const note = document.getElementById("supervisorNote").value.trim();
+  return `Daily Bubble Stability Practice Report
+Date: ${new Date().toLocaleDateString()}
+
+Summary:
+- Expert points earned today: ${earned}
+- Questions answered: ${state.dailyLog.attempts}
+- Correct answers: ${state.dailyLog.correct}
+- Accuracy: ${accuracy}%
+- Modules practiced: ${Object.keys(state.dailyLog.modules).length}
+
+Module breakdown:
+${moduleBreakdown()}
+
+Main visual skills practiced:
+${topPracticedSkills()}
+
+Recent observations:
+${recentObservations()}
+
+Student note:
+${note || "No extra note today."}
+
+Supervisor check-in:
+I practiced identifying bubble density, bubble size, coalescence, drainage or collapse, and whether predicted frames looked physically plausible.`;
+}
+
+function refreshReport() {
+  renderReportSummary();
+  document.getElementById("reportText").value = generateReportText();
+  setFeedback("reportFeedback", "Report generated. It is ready to copy or download.", true);
+}
+
+async function copyReport() {
+  const text = document.getElementById("reportText").value || generateReportText();
+  try {
+    await navigator.clipboard.writeText(text);
+    setFeedback("reportFeedback", "Report copied.", true);
+  } catch (error) {
+    document.getElementById("reportText").select();
+    setFeedback("reportFeedback", "Copy shortcut is ready: press Ctrl+C or Command+C.", true);
+  }
+}
+
+function downloadReport() {
+  const text = document.getElementById("reportText").value || generateReportText();
+  const blob = new Blob([text], { type: "text/plain" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `bubble-practice-report-${todayKey()}.txt`;
+  link.click();
+  URL.revokeObjectURL(url);
+  setFeedback("reportFeedback", "Report downloaded.", true);
+}
+
+function clearPracticeLog() {
+  state.dailyLog = createEmptyDailyLog();
+  savePracticeLog();
+  renderReportSummary();
+  document.getElementById("reportText").value = generateReportText();
+  setFeedback("reportFeedback", "Today's practice log cleared.", true);
+}
+
+function rand(min, max) {
+  return min + Math.random() * (max - min);
+}
+
+function choice(items) {
+  return items[Math.floor(Math.random() * items.length)];
+}
+
+function makeScene(kind) {
+  const base = realImageByKind[kind] || realImageByKind.stable;
+  return { kind, src: base.still, fallbackSrc: base.still, source: "sequence" };
+}
+
+function mutateScene(scene, change) {
+  const kindByChange = {
+    "more density": "dense",
+    "bubbles grew": "large",
+    coalescence: "coalesced",
+    drainage: "drained",
+    collapse: "collapsed"
+  };
+  return makeScene(kindByChange[change] || scene.kind);
+}
+
+function drawScene(canvas, scene, options = {}) {
+  const ctx = canvas.getContext("2d");
+  const w = canvas.width;
+  const h = canvas.height;
+  const imageSet = realImageByKind[scene.kind] || realImageByKind.stable;
+  const primarySrc = scene.src || imageSet.still;
+  const fallbackSrc = scene.fallbackSrc || imageSet.still || primarySrc;
+  const drawLabel = () => {
+    if (options.label) {
+      ctx.fillStyle = "rgba(29, 43, 42, 0.78)";
+      ctx.fillRect(12, 12, 210, 28);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "16px system-ui";
+      ctx.fillText(options.label, 22, 32);
+    }
+  };
+  const drawLoadedImage = (image) => {
+    if (!image.naturalWidth || !image.naturalHeight) {
+      drawImagePlaceholder(ctx, w, h, "Real microscopy figure unavailable");
+      drawLabel();
+      return;
+    }
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = "#dce9e6";
+    ctx.fillRect(0, 0, w, h);
+    const scale = Math.max(w / image.width, h / image.height);
+    const sw = w / scale;
+    const sh = h / scale;
+    const sx = (image.width - sw) / 2;
+    const sy = (image.height - sh) / 2;
+    ctx.drawImage(image, sx, sy, sw, sh, 0, 0, w, h);
+    drawLabel();
+  };
+  const requestImage = (src, onReady, onFailed) => {
+    if (!realImageCache[src]) {
+      const image = new Image();
+      const entry = {
+        image,
+        loaded: false,
+        failed: false,
+        waiting: []
+      };
+      realImageCache[src] = entry;
+      image.onload = () => {
+        entry.loaded = true;
+        entry.waiting.splice(0).forEach((callback) => callback(image));
+      };
+      image.onerror = () => {
+        entry.failed = true;
+        entry.waiting.splice(0).forEach((callback) => callback(null));
+      };
+      image.decoding = "async";
+      image.src = src;
+    }
+    const entry = realImageCache[src];
+    if (entry.loaded) {
+      onReady(entry.image);
+      return;
+    }
+    if (entry.failed) {
+      onFailed();
+      return;
+    }
+    entry.waiting.push((image) => {
+      if (image) onReady(image);
+      else onFailed();
+    });
+  };
+  const tryFallback = () => {
+    if (fallbackSrc === primarySrc) {
+      drawImagePlaceholder(ctx, w, h, `Missing figure: ${primarySrc.split("/").pop()}`);
+      drawLabel();
+      return;
+    }
+    requestImage(fallbackSrc, drawLoadedImage, () => {
+      drawImagePlaceholder(ctx, w, h, `Missing figure: ${fallbackSrc.split("/").pop()}`);
+      drawLabel();
+    });
+  };
+  requestImage(primarySrc, drawLoadedImage, tryFallback);
+  setTimeout(() => {
+    const entry = realImageCache[primarySrc];
+    if (entry && !entry.loaded) tryFallback();
+  }, 700);
+}
+
+function drawImagePlaceholder(ctx, w, h, message) {
+  ctx.clearRect(0, 0, w, h);
+  ctx.fillStyle = "#dce9e6";
+  ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = "rgba(38, 91, 87, 0.45)";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(16, 16, w - 32, h - 32);
+  ctx.fillStyle = "rgba(29, 43, 42, 0.82)";
+  ctx.font = "18px system-ui";
+  ctx.fillText(message, 28, Math.max(48, h / 2));
+}
+
+function drawIntroFrame(progress) {
+  const canvas = document.getElementById("introCanvas");
+  const slideIndex = Math.min(introSlides.length - 1, Math.floor(progress * introSlides.length));
+  const slide = introSlides[slideIndex];
+  drawScene(canvas, makeScene(slide.kind), { label: `Clue ${slideIndex + 1}: ${slide.kind}` });
+  document.getElementById("introCaption").textContent = slide.caption;
+  document.getElementById("introProgress").style.width = `${Math.round(progress * 100)}%`;
+}
+
+function startIntro(force = false) {
+  const overlay = document.getElementById("introOverlay");
+  if (!force && state.introSeen) return;
+  overlay.classList.add("active");
+  state.introStartedAt = performance.now();
+  clearInterval(state.introTimer);
+  state.introTimer = setInterval(() => {
+    const elapsed = performance.now() - state.introStartedAt;
+    const progress = Math.min(1, elapsed / 12000);
+    drawIntroFrame(progress);
+    if (progress >= 1) {
+      clearInterval(state.introTimer);
+      document.getElementById("introProgress").style.width = "100%";
+    }
+  }, 120);
+  drawIntroFrame(0);
+}
+
+function closeIntro() {
+  clearInterval(state.introTimer);
+  document.getElementById("introOverlay").classList.remove("active");
+  state.introSeen = true;
+  try {
+    localStorage.setItem(introKey, "yes");
+  } catch (error) {
+    // The intro still works when local storage is unavailable.
+  }
+}
+
+function loadIntroSeen() {
+  try {
+    state.introSeen = localStorage.getItem(introKey) === "yes";
+  } catch (error) {
+    state.introSeen = false;
+  }
+}
+
+function setFeedback(id, text, ok) {
+  const el = document.getElementById(id);
+  el.textContent = text;
+  el.className = `feedback ${ok ? "good" : "bad"}`;
+}
+
+function setupDetective() {
+  const cases = [
+    ["dense", "Which clue is strongest?", "High density", "Many tiny bubbles are packed close together."],
+    ["large", "Which clue is strongest?", "Large bubbles", "Big bubbles often mean smaller bubbles have merged."],
+    ["coalesced", "Which clue is strongest?", "Coalescence", "Merged bubbles make stretched or lumpy shapes."],
+    ["drained", "Which clue is strongest?", "Drainage", "Long darker channels show liquid has thinned or moved."],
+    ["collapsed", "Which clue is strongest?", "Collapse patch", "The empty dark patch is a local collapse zone."]
+  ];
+  const selected = choice(cases);
+  state.detective = selected;
+  drawScene(document.getElementById("detectiveCanvas"), makeScene(selected[0]));
+  document.getElementById("detectivePaperHint").textContent = paperHints[selected[0]];
+  document.getElementById("detectivePrompt").textContent = selected[1];
+  const options = [selected[2], ...traits.filter((trait) => trait !== selected[2]).sort(() => 0.5 - Math.random()).slice(0, 3)].sort(() => 0.5 - Math.random());
+  const wrap = document.getElementById("detectiveOptions");
+  wrap.innerHTML = "";
+  options.forEach((option) => {
+    const button = document.createElement("button");
+    button.textContent = option;
+    button.addEventListener("click", () => {
+      const ok = option === selected[2];
+      setFeedback("detectiveFeedback", ok ? `Correct. ${selected[3]}` : `Close look again: ${selected[3]}`, ok);
+      logPractice("detective", ok, selected[2], ok ? "identified strongest visual clue" : `chose ${option}`);
+      if (ok) updateScore(10);
+    });
+    wrap.appendChild(button);
+  });
+  document.getElementById("detectiveFeedback").textContent = "";
+}
+
+function setupStable() {
+  const kind = Math.random() > 0.5 ? "stable" : choice(["coalesced", "drained", "collapsed"]);
+  state.stable = kind === "stable" ? "stable" : "unstable";
+  drawScene(document.getElementById("stableCanvas"), makeScene(kind));
+  document.getElementById("stableFeedback").textContent = paperHints[kind];
+  document.getElementById("stableFeedback").className = "feedback";
+}
+
+function setupChange() {
+  const base = makeScene(choice(["stable", "dense", "sparse"]));
+  const change = choice(["more density", "bubbles grew", "coalescence", "drainage", "collapse"]);
+  state.change = change;
+  drawScene(document.getElementById("changeBefore"), base);
+  drawScene(document.getElementById("changeAfter"), mutateScene(base, change));
+  const hintByChange = {
+    "more density": paperHints.dense,
+    "bubbles grew": paperHints.large,
+    coalescence: paperHints.coalesced,
+    drainage: paperHints.drained,
+    collapse: paperHints.collapsed
+  };
+  document.getElementById("changePaperHint").textContent = hintByChange[change];
+  const wrap = document.getElementById("changeOptions");
+  wrap.innerHTML = "";
+  ["more density", "bubbles grew", "coalescence", "drainage", "collapse"].forEach((option) => {
+    const button = document.createElement("button");
+    button.textContent = option[0].toUpperCase() + option.slice(1);
+    button.addEventListener("click", () => {
+      const ok = option === state.change;
+      setFeedback("changeFeedback", ok ? "Yes. You noticed the main time-change signal." : `The bigger clue is ${state.change}. Try comparing count, size, merging, channels, and empty areas.`, ok);
+      logPractice("change", ok, state.change, ok ? "found the main frame-to-frame change" : `chose ${option}`);
+      if (ok) updateScore(12);
+    });
+    wrap.appendChild(button);
+  });
+  document.getElementById("changeFeedback").textContent = "";
+}
+
+function setupDuel() {
+  const base = makeScene(choice(["stable", "dense"]));
+  const plausibleChange = choice(["bubbles grew", "coalescence", "drainage"]);
+  const plausible = mutateScene(base, plausibleChange);
+  const impossible = makeScene("shuffled");
+  const answer = Math.random() > 0.5 ? "A" : "B";
+  state.duel = { answer, reason: `The better prediction changes gradually by ${plausibleChange}, while the weaker one rearranges too much at once.` };
+  document.getElementById("duelPaperHint").textContent = "Paper clue: time-lapse figures train you to reject sudden random jumps.";
+  drawScene(document.getElementById("duelStart"), base);
+  drawScene(document.getElementById("duelA"), answer === "A" ? plausible : impossible, { label: "Prediction A" });
+  drawScene(document.getElementById("duelB"), answer === "B" ? plausible : impossible, { label: "Prediction B" });
+  document.getElementById("duelFeedback").textContent = "";
+}
+
+function setupBingo() {
+  const kind = choice(["dense", "large", "coalesced", "drained", "collapsed"]);
+  const presentByKind = {
+    dense: ["High density", "Small bubbles", "Even sizes"],
+    large: ["Low density", "Large bubbles", "Coalescence"],
+    coalesced: ["Large bubbles", "Coalescence", "Irregular shapes"],
+    drained: ["Drainage", "Irregular shapes", "Low density"],
+    collapsed: ["Collapse patch", "Drainage", "Low density"]
+  };
+  state.bingo = { present: presentByKind[kind], marked: new Set() };
+  drawScene(document.getElementById("bingoCanvas"), makeScene(kind));
+  document.getElementById("bingoPaperHint").textContent = paperHints[kind];
+  const boardTraits = [...new Set([...state.bingo.present, ...traits.sort(() => 0.5 - Math.random()).slice(0, 6)])].slice(0, 9).sort(() => 0.5 - Math.random());
+  const board = document.getElementById("bingoBoard");
+  board.innerHTML = "";
+  boardTraits.forEach((trait, index) => {
+    const button = document.createElement("button");
+    button.textContent = trait;
+    button.addEventListener("click", () => {
+      if (state.bingo.present.includes(trait)) {
+        button.classList.add("marked");
+        state.bingo.marked.add(index);
+        const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+        const won = wins.some((line) => line.every((cell) => state.bingo.marked.has(cell)));
+        setFeedback("bingoFeedback", won ? "Bingo. You connected real visual clues." : "Good spot. Keep looking for a line.", true);
+        logPractice("bingo", true, trait, won ? "completed a bingo line" : "spotted a present trait");
+        updateScore(won ? 18 : 5);
+      } else {
+        setFeedback("bingoFeedback", "That trait is not a strong clue in this image. Check the cheat sheet and try another square.", false);
+        logPractice("bingo", false, trait, "selected a trait that was not a strong clue");
+      }
+    });
+    board.appendChild(button);
+  });
+  document.getElementById("bingoFeedback").textContent = "";
+}
+
+function setupJudge() {
+  const actual = makeScene(choice(["stable", "coalesced", "drained", "collapsed"]));
+  const plausible = Math.random() > 0.5;
+  const predicted = plausible ? mutateScene(actual, choice(["bubbles grew", "drainage"])) : makeScene("shuffled");
+  state.judge = {
+    answer: plausible ? "plausible" : "not",
+    reason: plausible ? "The prediction keeps the same general structure and changes gently." : "The prediction changes bubble positions, sizes, or collapse patches too suddenly."
+  };
+  document.getElementById("judgePaperHint").textContent = "Paper clue: compare frames like a time-lapse scientist - size, density, walls, drainage, and collapse should move in a believable order.";
+  drawScene(document.getElementById("judgeActual"), actual);
+  drawScene(document.getElementById("judgePredicted"), predicted);
+  document.querySelectorAll("#judge input").forEach((input) => {
+    input.checked = false;
+  });
+  document.getElementById("judgeFeedback").textContent = "";
+}
+
+function renderPaperMissions() {
+  const grid = document.getElementById("paperMissionGrid");
+  if (!grid) return;
+  grid.innerHTML = "";
+  const activeMissions = [...paperMissions].sort(() => 0.5 - Math.random()).slice(0, 8);
+  activeMissions.forEach((mission) => {
+    const card = document.createElement("article");
+    card.className = `paper-mission ${state.paperMissions.has(mission.id) ? "locked" : ""}`;
+    card.innerHTML = `
+      <img src="${mission.image}" alt="${mission.title} learning card" loading="lazy">
+      <p class="eyebrow">${mission.title}</p>
+      <h3>${mission.statement}</h3>
+      <div class="button-row true-false-actions"></div>
+      <p class="mission-status ${state.paperMissions.has(mission.id) ? "good" : ""}">${state.paperMissions.has(mission.id) ? "Mastered." : "Guess true or false."}</p>
+    `;
+    const buttons = card.querySelector(".true-false-actions");
+    const status = card.querySelector(".mission-status");
+    [
+      { label: "True", value: true },
+      { label: "False", value: false }
+    ].forEach((option) => {
+      const button = document.createElement("button");
+      button.textContent = option.label;
+      button.disabled = state.paperMissions.has(mission.id);
+      button.addEventListener("click", () => {
+        const ok = option.value === mission.answer;
+        const rightAnswer = mission.answer ? "True" : "False";
+        status.textContent = ok ? `Correct: ${rightAnswer}. ${mission.explain}` : `Not this time. The right answer is ${rightAnswer}. ${mission.explain}`;
+        status.className = `mission-status ${ok ? "good" : "bad"}`;
+        setFeedback("paperMissionFeedback", ok ? `${mission.title} mastered.` : "Review the short explanation, then keep going.", ok);
+        logPractice("paper", ok, mission.title, ok ? rightAnswer : `chose ${option.label}; right answer ${rightAnswer}`);
+        if (ok && !state.paperMissions.has(mission.id)) {
+          state.paperMissions.add(mission.id);
+          updateScore(8);
+          buttons.querySelectorAll("button").forEach((item) => {
+            item.disabled = true;
+          });
+        }
+      });
+      buttons.appendChild(button);
+    });
+    grid.appendChild(card);
+  });
+}
+
+document.getElementById("newDetective").addEventListener("click", setupDetective);
+document.getElementById("newStable").addEventListener("click", setupStable);
+document.getElementById("newChange").addEventListener("click", setupChange);
+document.getElementById("newDuel").addEventListener("click", setupDuel);
+document.getElementById("newBingo").addEventListener("click", setupBingo);
+document.getElementById("newJudge").addEventListener("click", setupJudge);
+document.getElementById("resetPaperMissions").addEventListener("click", () => {
+  state.paperMissions.clear();
+  document.getElementById("paperMissionFeedback").textContent = "";
+  renderPaperMissions();
+});
+document.getElementById("resetScore").addEventListener("click", resetSavedScore);
+document.getElementById("playIntro").addEventListener("click", () => startIntro(true));
+document.getElementById("skipIntro").addEventListener("click", closeIntro);
+document.getElementById("replayIntro").addEventListener("click", () => startIntro(true));
+document.getElementById("generateReport").addEventListener("click", refreshReport);
+document.getElementById("copyReport").addEventListener("click", copyReport);
+document.getElementById("downloadReport").addEventListener("click", downloadReport);
+document.getElementById("clearPracticeLog").addEventListener("click", clearPracticeLog);
+document.getElementById("supervisorNote").addEventListener("input", () => {
+  document.getElementById("reportText").value = generateReportText();
+});
+
+document.querySelectorAll("[data-stable-answer]").forEach((button) => {
+  button.addEventListener("click", () => {
+    const ok = button.dataset.stableAnswer === state.stable;
+    setFeedback("stableFeedback", ok ? "Correct. You judged the foam pattern, not just one bubble." : "Not this time. Stable means many separate bubbles with fewer collapse or drainage clues.", ok);
+    logPractice("stable", ok, "stability classification", ok ? `classified ${state.stable}` : `chose ${button.dataset.stableAnswer}`);
+    if (ok) updateScore(10);
+  });
+});
+
+document.querySelectorAll("[data-duel-answer]").forEach((button) => {
+  button.addEventListener("click", () => {
+    const ok = button.dataset.duelAnswer === state.duel.answer;
+    setFeedback("duelFeedback", ok ? `Correct. ${state.duel.reason}` : `Try again. ${state.duel.reason}`, ok);
+    logPractice("duel", ok, "prediction plausibility", ok ? `picked prediction ${state.duel.answer}` : `picked prediction ${button.dataset.duelAnswer}`);
+    if (ok) updateScore(15);
+  });
+});
+
+document.querySelectorAll("[data-judge-answer]").forEach((button) => {
+  button.addEventListener("click", () => {
+    const checked = document.querySelectorAll("#judge input:checked").length;
+    const ok = button.dataset.judgeAnswer === state.judge.answer;
+    const checklistNote = checked >= 2 ? "Nice use of the checklist." : "Use at least two checklist clues next time.";
+    setFeedback("judgeFeedback", ok ? `Good judge call. ${state.judge.reason} ${checklistNote}` : `Different call needed. ${state.judge.reason}`, ok);
+    logPractice("judge", ok, "model judging", `${checked} checklist clues used; answer was ${state.judge.answer}`);
+    if (ok) updateScore(20);
+  });
+});
+
+loadScore();
+loadPracticeLog();
+loadIntroSeen();
+setupDetective();
+setupStable();
+setupChange();
+setupDuel();
+setupBingo();
+setupJudge();
+renderPaperMissions();
+startIntro(false);
+
+</script>
+</body>
+</html>
