@@ -4,8 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Bubble Stability Training Lab - Tablet</title>
-  <style>
-:root {
+  <style>:root {
   color-scheme: light;
   --bg: #eef7f4;
   --ink: #1d2b2a;
@@ -651,13 +650,51 @@ label {
     transform: none;
   }
 }
-
+</style>
+  <style>:root { --accent:#205f9f; --accent-2:#4a90e2; --panel-2:#edf5fd; --bg:#f5f8fb; --gold:#4a90e2; }
+.aiscia-logo, .certificate-page::before, .cert-preview::before {
+  width:166px; max-width:70%; background:#10131a; padding:8px 12px; border-radius:4px;
+}
+.app-header { border-top:4px solid #64b5f6; }
+.aiscia-logo { margin-bottom:12px; }
+body .cert-preview:before, body .certificate-page:before {
+  content:""; display:block; position:static; height:30px; box-sizing:content-box;
+  margin:12px auto; background:#10131a url("assets/hackathon/aiscia.webp") center / 90% auto no-repeat;
+  print-color-adjust:exact; -webkit-print-color-adjust:exact;
+}
+#hackathon [hidden], #pairClock[hidden] { display:none; }
+#pairSetup, #pairEntry { display:grid; gap:12px; max-width:44rem; }
+#hackathon label { display:grid; gap:5px; }
+#hackathon input, #hackathon select, #hackathon textarea {
+  width:100%; padding:10px; min-height:44px; border:1px solid #8799ab; border-radius:4px; font:inherit;
+}
+#pairClock { position:sticky; top:4px; z-index:3; background:#10131a; color:white; margin-bottom:10px; font-variant-numeric:tabular-nums; }
+#pairStages { padding-left:1.5rem; }
+#pairStages li { padding:.4rem; }
+#pairStages li.current { background:#e2f1ff; border-left:3px solid #4a90e2; }
+#pairStages strong { display:block; }
+.pairFrames { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr)); gap:14px; margin:20px 0; }
+.pairFrames img { width:100%; height:auto; display:block; }
+#markFrame { position:relative; padding:0; width:100%; cursor:crosshair; display:block; transform:none; border:0; }
+#pin { pointer-events:none; position:absolute; transform:translate(-50%,-50%); color:white; font:bold 24px/1 monospace; border-radius:50%; background:#154475; outline:2px solid white; }
+#pairTitle { overflow-wrap:anywhere; }
+#pairAward { display:none; }
+body .certificate-page, body .cert-preview { border-color:#4a90e2; }
+body .certificate-page .name { color:#205f9f; }
+body .cert-preview:after { pointer-events:none; border-color:#64b5f6; }
+body .certificate-page { height:auto; min-height:70vh; }
+@media print {
+  body.printPair > :not(#pairAward) { display:none!important; }
+  body.printPair #pairAward { display:block; padding:12mm; text-align:center; border:4px double #4a90e2; color:#10131a; background:white; overflow-wrap:anywhere; }
+  #pairAward img { margin:12mm auto; }
+}
 </style>
 </head>
 <body>
   <header class="app-header">
     <div>
       <p class="eyebrow">Grade 8 microscopy training</p>
+      <img class="aiscia-logo" src="assets/hackathon/aiscia.webp" alt="AISCIA Informatics">
       <h1>Bubble Stability Training Lab</h1>
       <p class="intro">Play through six quick missions to practice spotting bubble density, size, coalescence, drainage, collapse, and whether model-predicted frames look physically plausible.</p>
     </div>
@@ -691,6 +728,7 @@ label {
 
   <main>
     <nav class="module-tabs" aria-label="Tutorial modules">
+      <button class="tab" data-module="hackathon">Hackathon</button>
       <button class="tab active" data-module="detective">Bubble Detective</button>
       <button class="tab" data-module="stable">Stable or Unstable?</button>
       <button class="tab" data-module="change">Find the Change</button>
@@ -702,6 +740,41 @@ label {
       <button class="tab" data-module="mastery">Mastery Test</button>
     </nav>
 
+    <button id="pairClock" hidden></button>
+    <section id="hackathon" class="module">
+      <p class="eyebrow">Microscopy hackathon</p>
+      <h2>Can you trust the next frame?</h2>
+      <form id="pairSetup">
+        <label>Team name <input id="teamName" required maxlength="48"></label>
+        <label>Observer nickname <input id="observer" required maxlength="32"></label>
+        <label>Reviewer nickname <input id="reviewer" required maxlength="32"></label>
+        <button class="primary">Start 30-minute challenge</button>
+      </form>
+      <div id="pairWork" hidden>
+        <h3 id="pairTitle"></h3>
+        <ol id="pairStages">
+          <li><strong>5 min · Learn</strong> Pick a card and explain it to your partner. <button data-game="science">Science cards</button></li>
+          <li><strong>7 min · Spot clues</strong> One partner describes a feature. The other names a possible cause. <button data-game="detective">Bubble Detective</button></li>
+          <li><strong>8 min · Compare</strong> Switch roles. Follow one patch through two frames. <button data-game="change">Find the Change</button></li>
+          <li><strong>10 min · Judge</strong> Compare the prediction with the recording. Mark your evidence and agree on a verdict.</li>
+        </ol>
+        <div class="pairFrames">
+          <figure><img src="assets/hackathon/frame-61.jpg" alt="Earlier recorded microscopy frame"><figcaption>Earlier observation · frame 61</figcaption></figure>
+          <figure><img src="assets/hackathon/frame-131.jpg" alt="Prediction repeating frame 131"><figcaption>Prediction for frame 201 · repeats frame 131</figcaption></figure>
+          <figure><button id="markFrame" type="button" aria-label="Mark evidence on recorded frame. Tap or use the arrow keys."><img id="recorded" src="assets/hackathon/frame-201.jpg" alt="Recorded frame 201"><span id="pin" hidden>+</span></button><figcaption>Recorded frame 201 · tap the evidence</figcaption></figure>
+        </div>
+        <form id="pairEntry">
+          <label>Verdict <select id="pairVerdict" required><option value="">Choose a verdict</option><option>Plausible</option><option>Questionable</option><option>Uncertain</option></select></label>
+          <label>What does your mark show? Why does it support your verdict? <textarea id="evidence" rows="3" required maxlength="360"></textarea></label>
+          <button class="primary">Finish team entry</button>
+        </form>
+        <div id="pairReceipt" hidden><p>Send your entry to the judge using Share, or download the image and attach it to your event submission.</p>
+          <div class="button-row"><button id="sharePair">Share with judge</button><button id="downloadPair">Download entry</button><button id="pairCertificate">Print team certificate</button><button id="editPair">Edit entry</button></div>
+        </div>
+        <button id="newPair" class="secondary">Start another pair</button>
+      </div>
+      <p role="status" id="pairStatus"></p>
+    </section>
     <section id="detective" class="module active">
       <div class="module-copy">
         <h2>Bubble Detective</h2>
@@ -922,8 +995,7 @@ label {
     </ul>
   </aside>
 
-  <script>
-const state = {
+  <script>const state = {
   score: 0,
   introTimer: null,
   introStartedAt: 0,
@@ -1807,7 +1879,146 @@ setupBingo();
 setupJudge();
 renderPaperMissions();
 startIntro(false);
-
+</script>
+  <script>(() => {
+  const el = id => document.getElementById(id);
+  const key = "aiscia-pair-challenge-v1";
+  const stages = ["Learn", "Spot clues", "Compare", "Judge"];
+  let pair, entryFile;
+  try { pair = JSON.parse(localStorage.getItem(key)); } catch {}
+  const openGame = id => document.querySelector('[data-module="' + id + '"]').click();
+  function save() {
+    try { localStorage.setItem(key, JSON.stringify(pair)); }
+    catch { el("pairStatus").textContent = "Draft storage is unavailable. Keep this page open until you download your entry."; }
+  }
+  function clock() {
+    if (!pair) return;
+    const elapsed = Math.max(0, Math.floor(((pair.finished || Date.now()) - pair.start) / 1000));
+    const seconds = Math.max(0, 1800 - elapsed);
+    const stage = elapsed < 300 ? 0 : elapsed < 720 ? 1 : elapsed < 1200 ? 2 : 3;
+    el("pairClock").textContent = pair.finished ? "Team entry ready" : seconds ?
+      stages[stage] + " · " + Math.floor(seconds/60) + ":" + String(seconds%60).padStart(2,"0") + " · Return to pair" :
+      "Time is up · Finish your entry";
+    Array.from(el("pairStages").children).forEach((li,i) => li.classList.toggle("current", i === stage && !pair.finished));
+  }
+  function pin() {
+    el("pin").hidden = !pair.point;
+    if (pair.point) {
+      el("pin").style.left = pair.point.x * 100 + "%";
+      el("pin").style.top = pair.point.y * 100 + "%";
+    }
+  }
+  function render() {
+    el("pairSetup").hidden = !!pair;
+    el("pairWork").hidden = el("pairClock").hidden = !pair;
+    if (!pair) return;
+    el("pairTitle").textContent = pair.team + " · " + pair.a + " & " + pair.b;
+    el("pairVerdict").value = pair.verdict;
+    el("evidence").value = pair.note;
+    el("pairEntry").hidden = !!pair.finished;
+    el("pairReceipt").hidden = !pair.finished;
+    el("markFrame").disabled = !!pair.finished;
+    pin(); clock();
+  }
+  el("pairSetup").onsubmit = e => {
+    e.preventDefault();
+    const names = ["teamName","observer","reviewer"].map(id => el(id).value.trim());
+    if (names.some(s => !s)) { el("pairStatus").textContent = "Enter a team name and both nicknames."; return; }
+    pair = {team:names[0], a:names[1], b:names[2], start:Date.now(), point:null, verdict:"", note:""};
+    el("pairStatus").textContent = ""; save(); render();
+  };
+  el("pairClock").onclick = () => { openGame("hackathon"); el("hackathon").scrollIntoView(); };
+  document.querySelectorAll("[data-game]").forEach(b => b.onclick = () => openGame(b.dataset.game));
+  const clamp = v => Math.max(0,Math.min(1,v));
+  function mark(x,y) { pair.point = {x:clamp(x),y:clamp(y)}; pin(); save(); }
+  el("markFrame").onclick = e => {
+    const rect = el("recorded").getBoundingClientRect();
+    mark(e.detail ? (e.clientX-rect.left)/rect.width : .5, e.detail ? (e.clientY-rect.top)/rect.height : .5);
+  };
+  el("markFrame").onkeydown = e => {
+    const move = {ArrowLeft:[-.02,0], ArrowRight:[.02,0], ArrowUp:[0,-.02], ArrowDown:[0,.02]}[e.key];
+    if (move) { e.preventDefault(); const p = pair.point || {x:.5,y:.5}; mark(p.x+move[0],p.y+move[1]); }
+  };
+  el("pairEntry").oninput = () => { pair.note = el("evidence").value; pair.verdict = el("pairVerdict").value; save(); };
+  async function makeFile() {
+    const frame = el("recorded");
+    await frame.decode();
+    const canvas = document.createElement("canvas");
+    canvas.width = 920;
+    const ctx = canvas.getContext("2d");
+    const lines = [];
+    function wrap(value) {
+      let line = "";
+      for (const ch of value.replace(/\s+/g," ").trim()) {
+        if (ctx.measureText(line+ch).width > 820) {
+          const split = line.lastIndexOf(" ");
+          lines.push(split > 0 ? line.slice(0,split) : line);
+          line = split > 0 ? line.slice(split+1) : "";
+        }
+        line += ch;
+      }
+      lines.push(line);
+    }
+    ctx.font = "26px sans-serif";
+    [pair.team, pair.a+" & "+pair.b, "Verdict: "+pair.verdict, pair.note].forEach(wrap);
+    canvas.height = 780 + 38*lines.length;
+    ctx.fillStyle = "white"; ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle = "#10131a"; ctx.fillRect(0,0,920,72);
+    ctx.fillStyle = "white"; ctx.font = "bold 28px sans-serif"; ctx.fillText("AISCIA Informatics | Microscopy Hackathon",40,47);
+    ctx.drawImage(frame,40,100,840,600);
+    const x=40+840*pair.point.x, y=100+600*pair.point.y;
+    ctx.beginPath(); ctx.arc(x,y,14,0,Math.PI*2);
+    ctx.strokeStyle="white"; ctx.lineWidth=7; ctx.stroke(); ctx.strokeStyle="#205f9f"; ctx.lineWidth=3; ctx.stroke();
+    ctx.fillStyle="#10131a"; ctx.font="22px sans-serif"; ctx.fillText("Recorded frame 201 | Compared with frame 131 repeated as a prediction",40,738);
+    ctx.font="26px sans-serif"; lines.forEach((s,i)=>ctx.fillText(s,40,780+i*38));
+    const blob = await new Promise(resolve => canvas.toBlob(resolve,"image/png"));
+    if (!blob) throw Error();
+    return new File([blob],"microscopy-"+(pair.team.replace(/[^a-z0-9_-]/gi,"-") || "team")+"-"+pair.start+".png",{type:"image/png"});
+  }
+  async function prepareEntry() {
+    entryFile = undefined;
+    el("downloadPair").disabled = el("sharePair").disabled = true;
+    try {
+      entryFile = await makeFile();
+      el("downloadPair").disabled = false;
+      el("sharePair").hidden = !navigator.canShare?.({files:[entryFile]});
+      el("sharePair").disabled = false;
+      return true;
+    } catch { el("pairStatus").textContent = "The frame could not be exported. Reload and try again."; return false; }
+  }
+  el("pairEntry").onsubmit = async e => {
+    e.preventDefault();
+    if (!pair.point || !pair.note.trim()) { el("pairStatus").textContent = "Tap a spot on the recorded frame and describe the evidence."; return; }
+    if (!(await prepareEntry())) return;
+    pair.finished = Date.now(); el("pairStatus").textContent="Entry ready to send."; save(); render();
+  };
+  el("downloadPair").onclick = () => {
+    const url = URL.createObjectURL(entryFile), a = document.createElement("a");
+    a.href=url; a.download=entryFile.name; a.click(); setTimeout(()=>URL.revokeObjectURL(url),60000);
+  };
+  el("sharePair").onclick = async () => {
+    try { await navigator.share({files:[entryFile],title:"Microscopy challenge entry"}); }
+    catch (err) { if (err.name !== "AbortError") el("pairStatus").textContent="Use Download entry to send your PNG."; }
+  };
+  el("editPair").onclick = () => { delete pair.finished; entryFile = null; el("pairStatus").textContent=""; save(); render(); };
+  el("newPair").onclick = () => {
+    if (!confirm("Clear this pair's draft and start a new challenge? Download any finished entry first.")) return;
+    pair=null; entryFile=null; save(); el("pairSetup").reset(); el("pairStatus").textContent=""; render();
+  };
+  el("pairCertificate").onclick = () => {
+    let award=el("pairAward");
+    if (!award) { award=document.createElement("section"); award.id="pairAward"; document.body.append(award); }
+    award.replaceChildren(document.querySelector(".aiscia-logo").cloneNode());
+    for (const [tag,s] of [["p","AISCIA INFORMATICS"],["h1","Certificate of Participation"],["h2",pair.a+" & "+pair.b],["p","Team "+pair.team+" completed the Microscopy Hackathon frame review."],["p","Congratulations from AISCIA Informatics"],["p",new Date(pair.finished).toLocaleDateString()]]) {
+      const node=document.createElement(tag); node.textContent=s; award.append(node);
+    }
+    document.body.classList.add("printPair"); window.print();
+  };
+  window.addEventListener("afterprint",()=>document.body.classList.remove("printPair"));
+  render(); if (pair?.finished) prepareEntry();
+  setInterval(clock,1000);
+  if (location.hash === "#hackathon") { closeIntro(); openGame("hackathon"); }
+})();
 </script>
 </body>
 </html>

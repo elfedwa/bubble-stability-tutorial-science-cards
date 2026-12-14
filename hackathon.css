@@ -1,0 +1,37 @@
+:root { --accent:#205f9f; --accent-2:#4a90e2; --panel-2:#edf5fd; --bg:#f5f8fb; --gold:#4a90e2; }
+.aiscia-logo, .certificate-page::before, .cert-preview::before {
+  width:166px; max-width:70%; background:#10131a; padding:8px 12px; border-radius:4px;
+}
+.app-header { border-top:4px solid #64b5f6; }
+.aiscia-logo { margin-bottom:12px; }
+body .cert-preview:before, body .certificate-page:before {
+  content:""; display:block; position:static; height:30px; box-sizing:content-box;
+  margin:12px auto; background:#10131a url("assets/hackathon/aiscia.webp") center / 90% auto no-repeat;
+  print-color-adjust:exact; -webkit-print-color-adjust:exact;
+}
+#hackathon [hidden], #pairClock[hidden] { display:none; }
+#pairSetup, #pairEntry { display:grid; gap:12px; max-width:44rem; }
+#hackathon label { display:grid; gap:5px; }
+#hackathon input, #hackathon select, #hackathon textarea {
+  width:100%; padding:10px; min-height:44px; border:1px solid #8799ab; border-radius:4px; font:inherit;
+}
+#pairClock { position:sticky; top:4px; z-index:3; background:#10131a; color:white; margin-bottom:10px; font-variant-numeric:tabular-nums; }
+#pairStages { padding-left:1.5rem; }
+#pairStages li { padding:.4rem; }
+#pairStages li.current { background:#e2f1ff; border-left:3px solid #4a90e2; }
+#pairStages strong { display:block; }
+.pairFrames { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr)); gap:14px; margin:20px 0; }
+.pairFrames img { width:100%; height:auto; display:block; }
+#markFrame { position:relative; padding:0; width:100%; cursor:crosshair; display:block; transform:none; border:0; }
+#pin { pointer-events:none; position:absolute; transform:translate(-50%,-50%); color:white; font:bold 24px/1 monospace; border-radius:50%; background:#154475; outline:2px solid white; }
+#pairTitle { overflow-wrap:anywhere; }
+#pairAward { display:none; }
+body .certificate-page, body .cert-preview { border-color:#4a90e2; }
+body .certificate-page .name { color:#205f9f; }
+body .cert-preview:after { pointer-events:none; border-color:#64b5f6; }
+body .certificate-page { height:auto; min-height:70vh; }
+@media print {
+  body.printPair > :not(#pairAward) { display:none!important; }
+  body.printPair #pairAward { display:block; padding:12mm; text-align:center; border:4px double #4a90e2; color:#10131a; background:white; overflow-wrap:anywhere; }
+  #pairAward img { margin:12mm auto; }
+}

@@ -5,11 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Bubble Stability Training Lab</title>
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="hackathon.css">
 </head>
 <body>
   <header class="app-header">
     <div>
       <p class="eyebrow">Grade 8 microscopy training</p>
+      <img class="aiscia-logo" src="assets/hackathon/aiscia.webp" alt="AISCIA Informatics">
       <h1>Bubble Stability Training Lab</h1>
       <p class="intro">Play through six quick missions to practice spotting bubble density, size, coalescence, drainage, collapse, and whether model-predicted frames look physically plausible.</p>
     </div>
@@ -43,6 +45,7 @@
 
   <main>
     <nav class="module-tabs" aria-label="Tutorial modules">
+      <button class="tab" data-module="hackathon">Hackathon</button>
       <button class="tab active" data-module="detective">Bubble Detective</button>
       <button class="tab" data-module="stable">Stable or Unstable?</button>
       <button class="tab" data-module="change">Find the Change</button>
@@ -54,6 +57,41 @@
       <button class="tab" data-module="mastery">Mastery Test</button>
     </nav>
 
+    <button id="pairClock" hidden></button>
+    <section id="hackathon" class="module">
+      <p class="eyebrow">Microscopy hackathon</p>
+      <h2>Can you trust the next frame?</h2>
+      <form id="pairSetup">
+        <label>Team name <input id="teamName" required maxlength="48"></label>
+        <label>Observer nickname <input id="observer" required maxlength="32"></label>
+        <label>Reviewer nickname <input id="reviewer" required maxlength="32"></label>
+        <button class="primary">Start 30-minute challenge</button>
+      </form>
+      <div id="pairWork" hidden>
+        <h3 id="pairTitle"></h3>
+        <ol id="pairStages">
+          <li><strong>5 min · Learn</strong> Pick a card and explain it to your partner. <button data-game="science">Science cards</button></li>
+          <li><strong>7 min · Spot clues</strong> One partner describes a feature. The other names a possible cause. <button data-game="detective">Bubble Detective</button></li>
+          <li><strong>8 min · Compare</strong> Switch roles. Follow one patch through two frames. <button data-game="change">Find the Change</button></li>
+          <li><strong>10 min · Judge</strong> Compare the prediction with the recording. Mark your evidence and agree on a verdict.</li>
+        </ol>
+        <div class="pairFrames">
+          <figure><img src="assets/hackathon/frame-61.jpg" alt="Earlier recorded microscopy frame"><figcaption>Earlier observation · frame 61</figcaption></figure>
+          <figure><img src="assets/hackathon/frame-131.jpg" alt="Prediction repeating frame 131"><figcaption>Prediction for frame 201 · repeats frame 131</figcaption></figure>
+          <figure><button id="markFrame" type="button" aria-label="Mark evidence on recorded frame. Tap or use the arrow keys."><img id="recorded" src="assets/hackathon/frame-201.jpg" alt="Recorded frame 201"><span id="pin" hidden>+</span></button><figcaption>Recorded frame 201 · tap the evidence</figcaption></figure>
+        </div>
+        <form id="pairEntry">
+          <label>Verdict <select id="pairVerdict" required><option value="">Choose a verdict</option><option>Plausible</option><option>Questionable</option><option>Uncertain</option></select></label>
+          <label>What does your mark show? Why does it support your verdict? <textarea id="evidence" rows="3" required maxlength="360"></textarea></label>
+          <button class="primary">Finish team entry</button>
+        </form>
+        <div id="pairReceipt" hidden><p>Send your entry to the judge using Share, or download the image and attach it to your event submission.</p>
+          <div class="button-row"><button id="sharePair">Share with judge</button><button id="downloadPair">Download entry</button><button id="pairCertificate">Print team certificate</button><button id="editPair">Edit entry</button></div>
+        </div>
+        <button id="newPair" class="secondary">Start another pair</button>
+      </div>
+      <p role="status" id="pairStatus"></p>
+    </section>
     <section id="detective" class="module active">
       <div class="module-copy">
         <h2>Bubble Detective</h2>
@@ -275,5 +313,6 @@
   </aside>
 
   <script src="app.js"></script>
+  <script src="hackathon.js"></script>
 </body>
 </html>
