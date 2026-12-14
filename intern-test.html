@@ -24,8 +24,15 @@
     <section id="certificate" class="page panel"><h2>Certificate</h2><div class="cert-preview"><p class="eyebrow">AISCIA Informatics</p><h2>Certificate of Congratulations - Level 2</h2><p>This certificate is proudly presented to</p><div id="certName" class="cert-name">Intern Name</div><p>for completing the Bubble Stability Visual Expert Level 2 assessment and practicing model prediction review skills.</p><p id="certDate"></p></div><div class="actions"><button id="generateCertificate" class="primary">Update certificate</button><button id="printCertificate" class="secondary">Save certificate as PDF</button></div></section>
   </main>
   <div id="printArea" class="print-area"></div>
+  <script src="foam-runs.js"></script>
   <script>
     const questionsData = [
+      {skill:'visible borders', frames:['e-83','e-218'], prompt:'Which change can you point to in the upper half of the image?', answers:['Many small outlines give way to a broad area with few borders','The upper half fills with more small outlines','The upper half looks unchanged'], correct:0, explain:'In frame 83 you can trace many small outlines near the top. In frame 218 most remaining outlines sit lower in the view. These two stills do not tell us why.'},
+      {skill:'size comparison', frames:['f-87','f-275'], prompt:'Which observation fits the two samples?', answers:['More of the later field is taken up by a few large regions','Every visible bubble gets smaller','All the walls disappear'], correct:0, explain:'Compare how many outlined regions fit across the middle of each picture. You can still see shared walls in the later sample.'},
+      {skill:'visible density', frames:['g-86','g-159'], prompt:'Which sample has more bubble outlines packed into the field?', answers:['Frame 86','Frame 159','Both fields have no outlines'], correct:0, explain:'Many small bubbles fit into frame 86. Fewer, wider regions span the same view in frame 159.'},
+      {skill:'evidence limits', frames:['h-101','h-199'], prompt:'You spot larger outlines in the later sample. Does this pair prove two bubbles merged?', answers:['No. Track a shared wall in the frames between these samples','Yes. Any large bubble proves a merger','No. Bubbles can never merge'], correct:0, explain:'A big outline is a clue, not proof. To confirm a merger, follow two neighbors until the wall between them disappears.'},
+      {skill:'mixed sizes', frames:['i-328'], prompt:'What size clue could you mark for your partner?', answers:['A cluster of small pockets beside much larger regions','A field of equal-sized circles','One bubble with no neighbors'], correct:0, explain:'Near the top, small outlines sit between much wider regions. Both sizes are visible in the same frame.'},
+      {skill:'shape over time', frames:['j-93','j-124'], prompt:'How would you describe the change without guessing the cause?', answers:['Fewer regions span the later view, and many have angular sides','A change in salt caused all the borders to break','Every outline stays round and in the same place'], correct:0, explain:'Count outlines across the middle, then follow their edges. Shape and count are visible; the salt level is not.'},
       {skill:'bubble size', frames:['c-161'], prompt:'Which size pattern can you trace in this field?', answers:['Small bubbles sit beside much larger ones','Every bubble has the same width','There are no visible boundaries'], correct:0, explain:'Several small outlines fit along the edges of a much larger bubble.'},
       {skill:'bubble walls', frames:['b-156'], prompt:'Which feature separates neighboring bubbles?', answers:['A dark shared border','The gray interior of one bubble','The edge of the photograph'], correct:0, explain:'Follow a dark border until it meets other borders at a junction.'},
       {skill:'density over time', frames:['d-110','d-160'], prompt:'Which frame shows more separate bubble regions?', answers:['Frame 110','Frame 160','Neither shows any outlines'], correct:0, explain:'Frame 110 has more outlines packed across the same field.'},
@@ -75,7 +82,7 @@
     function prepareAttempt() {
       const visual = shuffle(questionsData.filter(q => q.frames)).slice(0,7);
       const science = shuffle(questionsData.filter(q => !q.frames)).slice(0,3);
-      const references = shuffle(['c-63','b-248','d-61','c-359','a-164','d-110']);
+      const references = shuffle(Object.entries(foamRuns).flatMap(([run, frames]) => frames.map(n => run+'-'+n)));
       state.activeQuestions = shuffle([...visual,...science]).map(q => {
         const order = shuffle(q.answers.map((answer,index) => ({answer,index})));
         return {...q, reference:!q.frames, frames:q.frames || [references.pop()],

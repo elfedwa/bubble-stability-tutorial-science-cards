@@ -660,6 +660,18 @@ label {
   }
 }
 #gamePicker[hidden] { display:none; }
+#frameLibrary { margin:0 0 1rem; border-block:1px solid var(--line); }
+#frameLibrary summary { padding:.85rem 0; cursor:pointer; font-weight:700; color:var(--accent); }
+.frame-browser { max-width:42rem; padding:.4rem 0 1rem; }
+.frame-browser label { display:flex; align-items:center; gap:.75rem; font-weight:700; }
+.frame-browser select { min-height:44px; font:inherit; padding:0 .6rem; }
+.frame-browser p { margin:.65rem 0; }
+#framePreview { display:block; width:100%; max-height:45vh; aspect-ratio:4/3; object-fit:contain; background:#151719; }
+#frameCaption { padding:.45rem 0; }
+#frameStrip { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:.25rem; }
+#frameStrip button { padding:3px 2px; font-size:.8rem; min-width:0; }
+#frameStrip img { display:block; width:100%; height:clamp(35px,7vh,65px); object-fit:contain; margin-bottom:2px; background:#151719; }
+#frameStrip [aria-pressed="true"] { background:var(--accent); color:white; }
 </style>
   <style>:root { --accent:#205f9f; --accent-2:#4a90e2; --panel-2:#edf5fd; --bg:#f5f8fb; --gold:#4a90e2; }
 .aiscia-logo, .certificate-page::before, .cert-preview::before {
@@ -752,6 +764,19 @@ body .certificate-page { height:auto; min-height:70vh; }
         <option value="bingo">Traits Bingo</option><option value="judge">Model Judge</option>
       </select>
     </label>
+
+    <details id="frameLibrary" hidden>
+      <summary>Foam frame library · 50 real images</summary>
+      <div class="frame-browser">
+        <label>Recording <select id="frameRun"></select></label>
+        <p>Follow one patch from the earliest to the latest sample. What changes in the number, size, or shape of its bubbles?</p>
+        <figure>
+          <img id="framePreview" alt="">
+          <figcaption id="frameCaption" aria-live="polite"></figcaption>
+        </figure>
+        <div id="frameStrip" role="group" aria-label="Sampled frames in time order"></div>
+      </div>
+    </details>
 
     <button id="pairClock" hidden></button>
     <section id="hackathon" class="module">
@@ -1015,6 +1040,20 @@ body .certificate-page { height:auto; min-height:70vh; }
     </ul>
   </aside>
 
+  <script>// Original capture numbers, in time order within each microscope recording.
+const foamRuns = {
+  a: [65, 111, 164, 213, 264],
+  b: [64, 109, 156, 203, 248],
+  c: [63, 112, 161, 260, 359],
+  d: [61, 85, 110, 160, 210],
+  e: [83, 100, 140, 179, 218],
+  f: [87, 117, 169, 222, 275],
+  g: [77, 86, 110, 135, 159],
+  h: [84, 101, 134, 166, 199],
+  i: [86, 151, 239, 289, 328],
+  j: [80, 93, 124, 154, 184]
+};
+</script>
   <script>const state = {
   score: 0,
   introSeen: false,
@@ -1231,6 +1270,40 @@ const realImageByKind = {
 const realImageCache = {};
 const trainingGame = document.getElementById("trainingGame");
 const gameIds = Array.from(trainingGame.options, option => option.value);
+const frameLibrary = document.getElementById("frameLibrary");
+const frameRun = document.getElementById("frameRun");
+const frameStrip = document.getElementById("frameStrip");
+const sampleLabels = ["Earliest", "Early", "Middle", "Late", "Latest"];
+for (const run of Object.keys(foamRuns)) {
+  frameRun.add(new Option("Run " + run.toUpperCase(), run));
+}
+function showFoamSample(index) {
+  const run = frameRun.value;
+  const number = foamRuns[run][index];
+  const caption = "Run " + run.toUpperCase() + " · Frame " + number + " · " + sampleLabels[index] + " sample";
+  const photo = document.getElementById("framePreview");
+  photo.alt = "Foam under the microscope: " + caption;
+  photo.src = "assets/foam-library/" + run + "-" + number + ".jpg";
+  document.getElementById("frameCaption").textContent = caption;
+  Array.from(frameStrip.children).forEach((button, i) => button.setAttribute("aria-pressed", String(i === index)));
+}
+function showFoamRun() {
+  const run = frameRun.value;
+  frameStrip.replaceChildren();
+  foamRuns[run].forEach((number, i) => {
+    const button = document.createElement("button");
+    const thumbnail = new Image();
+    thumbnail.alt = "";
+    thumbnail.src = "assets/foam-library/" + run + "-" + number + ".jpg";
+    button.append(thumbnail, sampleLabels[i]);
+    button.setAttribute("aria-label", sampleLabels[i] + " sample, frame " + number);
+    button.onclick = () => showFoamSample(i);
+    frameStrip.append(button);
+  });
+  showFoamSample(0);
+}
+frameLibrary.ontoggle = () => { if (frameLibrary.open && !frameStrip.childElementCount) showFoamRun(); };
+frameRun.onchange = showFoamRun;
 function showLearningStep() {
   const route = location.hash.slice(1);
   const id = route === "training" ? trainingGame.value :
@@ -1238,6 +1311,7 @@ function showLearningStep() {
   const training = gameIds.includes(id);
   if (training) trainingGame.value = id;
   document.getElementById("gamePicker").hidden = !training;
+  frameLibrary.hidden = !training;
   modules.forEach(section => section.classList.toggle("active", section.id === id));
   tabs.forEach(tab => {
     const selected = tab.dataset.module === (training ? "training" : id);

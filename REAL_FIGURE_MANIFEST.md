@@ -14,3 +14,14 @@ The original tutorial modules use these tablet-optimized real microscopy assets 
 | `shuffled` | `assets/real-sequences/snaps/tablet/prediction-continuity-snap-tablet.jpg` | prediction plausibility contrast |
 
 If an animated figure is slow to decode, the canvas switches to the still fallback after 900 ms instead of staying on a loading panel.
+# Training and test frame library
+
+`assets/foam-library/` contains 50 distinct recorded microscope stills: ten
+runs (A-J), five samples per run. `foam-runs.js` lists their original capture
+numbers in chronological order. Each JPEG is at most 700 by 540 pixels.
+The first through fifth buttons in Training describe the order of the selected
+samples, not an assumed physical stage or a fixed interval in seconds.
+Keep the existing file IDs when updating the collection: visual test answers
+refer to specific observations. General concept questions may use any frame
+as a reference. The short introductory clip is separate from the 50 stills.
+

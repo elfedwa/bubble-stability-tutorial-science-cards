@@ -60,6 +60,19 @@
       </select>
     </label>
 
+    <details id="frameLibrary" hidden>
+      <summary>Foam frame library · 50 real images</summary>
+      <div class="frame-browser">
+        <label>Recording <select id="frameRun"></select></label>
+        <p>Follow one patch from the earliest to the latest sample. What changes in the number, size, or shape of its bubbles?</p>
+        <figure>
+          <img id="framePreview" alt="">
+          <figcaption id="frameCaption" aria-live="polite"></figcaption>
+        </figure>
+        <div id="frameStrip" role="group" aria-label="Sampled frames in time order"></div>
+      </div>
+    </details>
+
     <button id="pairClock" hidden></button>
     <section id="hackathon" class="module">
       <p class="eyebrow">Microscopy hackathon</p>
@@ -322,6 +335,7 @@
     </ul>
   </aside>
 
+  <script src="foam-runs.js"></script>
   <script src="app.js"></script>
   <script src="hackathon.js"></script>
 </body>

@@ -214,6 +214,40 @@ const realImageByKind = {
 const realImageCache = {};
 const trainingGame = document.getElementById("trainingGame");
 const gameIds = Array.from(trainingGame.options, option => option.value);
+const frameLibrary = document.getElementById("frameLibrary");
+const frameRun = document.getElementById("frameRun");
+const frameStrip = document.getElementById("frameStrip");
+const sampleLabels = ["Earliest", "Early", "Middle", "Late", "Latest"];
+for (const run of Object.keys(foamRuns)) {
+  frameRun.add(new Option("Run " + run.toUpperCase(), run));
+}
+function showFoamSample(index) {
+  const run = frameRun.value;
+  const number = foamRuns[run][index];
+  const caption = "Run " + run.toUpperCase() + " · Frame " + number + " · " + sampleLabels[index] + " sample";
+  const photo = document.getElementById("framePreview");
+  photo.alt = "Foam under the microscope: " + caption;
+  photo.src = "assets/foam-library/" + run + "-" + number + ".jpg";
+  document.getElementById("frameCaption").textContent = caption;
+  Array.from(frameStrip.children).forEach((button, i) => button.setAttribute("aria-pressed", String(i === index)));
+}
+function showFoamRun() {
+  const run = frameRun.value;
+  frameStrip.replaceChildren();
+  foamRuns[run].forEach((number, i) => {
+    const button = document.createElement("button");
+    const thumbnail = new Image();
+    thumbnail.alt = "";
+    thumbnail.src = "assets/foam-library/" + run + "-" + number + ".jpg";
+    button.append(thumbnail, sampleLabels[i]);
+    button.setAttribute("aria-label", sampleLabels[i] + " sample, frame " + number);
+    button.onclick = () => showFoamSample(i);
+    frameStrip.append(button);
+  });
+  showFoamSample(0);
+}
+frameLibrary.ontoggle = () => { if (frameLibrary.open && !frameStrip.childElementCount) showFoamRun(); };
+frameRun.onchange = showFoamRun;
 function showLearningStep() {
   const route = location.hash.slice(1);
   const id = route === "training" ? trainingGame.value :
@@ -221,6 +255,7 @@ function showLearningStep() {
   const training = gameIds.includes(id);
   if (training) trainingGame.value = id;
   document.getElementById("gamePicker").hidden = !training;
+  frameLibrary.hidden = !training;
   modules.forEach(section => section.classList.toggle("active", section.id === id));
   tabs.forEach(tab => {
     const selected = tab.dataset.module === (training ? "training" : id);
