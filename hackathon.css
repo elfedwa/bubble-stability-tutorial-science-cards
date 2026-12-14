@@ -1,14 +1,7 @@
 :root { --accent:#205f9f; --accent-2:#4a90e2; --panel-2:#edf5fd; --bg:#f5f8fb; --gold:#4a90e2; }
-.aiscia-logo, .certificate-page::before, .cert-preview::before {
-  width:166px; max-width:70%; background:#10131a; padding:8px 12px; border-radius:4px;
-}
+.aiscia-logo { display:block; width:184px; max-width:80%; height:auto; background:transparent; }
 .app-header { border-top:4px solid #64b5f6; }
 .aiscia-logo { margin-bottom:12px; }
-body .cert-preview:before, body .certificate-page:before {
-  content:""; display:block; position:static; height:30px; box-sizing:content-box;
-  margin:12px auto; background:#10131a url("assets/hackathon/aiscia.webp") center / 90% auto no-repeat;
-  print-color-adjust:exact; -webkit-print-color-adjust:exact;
-}
 #hackathon [hidden], #pairClock[hidden] { display:none; }
 #pairSetup, #pairEntry { display:grid; gap:12px; max-width:44rem; }
 #hackathon label { display:grid; gap:5px; }
@@ -26,12 +19,33 @@ body .cert-preview:before, body .certificate-page:before {
 #pin { pointer-events:none; position:absolute; transform:translate(-50%,-50%); color:white; font:bold 24px/1 monospace; border-radius:50%; background:#154475; outline:2px solid white; }
 #pairTitle { overflow-wrap:anywhere; }
 #pairAward { display:none; }
-body .certificate-page, body .cert-preview { border-color:#4a90e2; }
-body .certificate-page .name { color:#205f9f; }
-body .cert-preview:after { pointer-events:none; border-color:#64b5f6; }
-body .certificate-page { height:auto; min-height:70vh; }
+.phone-practice { margin:0 0 1rem; }
+.phone-practice summary { cursor:pointer; color:var(--accent); width:fit-content; padding:.55rem 0; font-weight:700; }
+.phone-practice img { display:block; width:270px; max-width:100%; height:auto; }
+.phone-practice .phone-links { display:flex; flex-wrap:wrap; gap: .4rem 1.25rem; }
+.phone-practice a { color:#205f9f; padding-block:.5rem; }
+body .award {
+  --award-ink:#23243a; --award-title:#1a237e; --award-blue:#4a90e2; --award-sky:#64b5f6;
+  background:white; color:var(--award-ink); border:2px solid var(--award-blue);
+  border-top:8px solid var(--award-title); border-bottom:5px solid var(--award-sky);
+  border-radius:0; padding:2rem 1.25rem; height:auto; min-height:0; text-align:center;
+  overflow-wrap:anywhere; print-color-adjust:exact; -webkit-print-color-adjust:exact;
+}
+body .award::before, body .award::after { content:none; }
+body .award .aiscia-logo { margin:0 auto 1.75rem; width:210px; }
+body .award .award-level { color:var(--award-title); font-size:.85rem; font-weight:700; text-transform:uppercase; }
+body .award .award-title { color:var(--award-title); font-size:2rem; margin:.65rem auto 1rem; line-height:1.14; }
+body .award .award-name { color:#205f9f; font-size:1.85rem; font-weight:750; margin:.75rem auto; }
+body .award .award-congrats { font-weight:700; color:var(--award-title); }
+.award .signature-row { margin:2.5rem auto 0; max-width:36rem; }
+.award .signature-line { border-color:var(--award-blue); }
+@page foam-award { size:landscape; margin:12mm; }
 @media print {
   body.printPair > :not(#pairAward) { display:none!important; }
-  body.printPair #pairAward { display:block; padding:12mm; text-align:center; border:4px double #4a90e2; color:#10131a; background:white; overflow-wrap:anywhere; }
-  #pairAward img { margin:12mm auto; }
+  body.printPair #pairAward { display:block; }
+  body .award { page:foam-award; padding:14mm 9mm; min-height:156mm; break-inside:avoid; }
+  body.printPair { background:white; }
+  body.printPair #pairAward { padding-top:22mm; }
+  body .award .award-title { font-size:25pt; }
+  body .award .award-name { font-size:24pt; }
 }

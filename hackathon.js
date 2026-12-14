@@ -126,9 +126,10 @@
   el("pairCertificate").onclick = () => {
     let award=el("pairAward");
     if (!award) { award=document.createElement("section"); award.id="pairAward"; document.body.append(award); }
+    award.className="award";
     award.replaceChildren(document.querySelector(".aiscia-logo").cloneNode());
-    for (const [tag,s] of [["p","AISCIA INFORMATICS"],["h1","Certificate of Participation"],["h2",pair.a+" & "+pair.b],["p","Team "+pair.team+" completed the Microscopy Hackathon frame review."],["p","Congratulations from AISCIA Informatics"],["p",new Date(pair.finished).toLocaleDateString()]]) {
-      const node=document.createElement(tag); node.textContent=s; award.append(node);
+    for (const [tag,style,s] of [["p","award-level","Microscopy Hackathon"],["h1","award-title","Certificate of Participation"],["h2","award-name",pair.a+" & "+pair.b],["p","","Team "+pair.team+" completed the Microscopy Hackathon frame review."],["p","award-congrats","Congratulations from AISCIA Informatics"],["p","",new Date(pair.finished).toLocaleDateString()]]) {
+      const node=document.createElement(tag); node.className=style; node.textContent=s; award.append(node);
     }
     document.body.classList.add("printPair"); window.print();
   };
