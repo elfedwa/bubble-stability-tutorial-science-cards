@@ -231,6 +231,15 @@ button.primary {
   margin-bottom: 1rem;
 }
 
+.learning-path { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); }
+.learning-path .tab { padding-inline:4px; white-space:normal; }
+.extra-tools { display:flex; gap:1.25rem; margin-bottom:1rem; }
+.extra-tools a { color:#205f9f; padding-block:.35rem; }
+#gamePicker:not([hidden]) { display:flex; align-items:center; gap:.75rem; margin-bottom:1rem; }
+#trainingGame { min-height:44px; max-width:65%; font:inherit; }
+.science-reader { max-width:48rem; margin:0 0 1rem; }
+.science-reader img { width:100%; height:auto; }
+
 .module-copy p {
   color: var(--muted);
 }
@@ -644,3 +653,4 @@ label {
     transform: none;
   }
 }
+#gamePicker[hidden] { display:none; }

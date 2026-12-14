@@ -237,6 +237,15 @@ button.primary {
   margin-bottom: 1rem;
 }
 
+.learning-path { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); }
+.learning-path .tab { padding-inline:4px; white-space:normal; }
+.extra-tools { display:flex; gap:1.25rem; margin-bottom:1rem; }
+.extra-tools a { color:#205f9f; padding-block:.35rem; }
+#gamePicker:not([hidden]) { display:flex; align-items:center; gap:.75rem; margin-bottom:1rem; }
+#trainingGame { min-height:44px; max-width:65%; font:inherit; }
+.science-reader { max-width:48rem; margin:0 0 1rem; }
+.science-reader img { width:100%; height:auto; }
+
 .module-copy p {
   color: var(--muted);
 }
@@ -650,6 +659,7 @@ label {
     transform: none;
   }
 }
+#gamePicker[hidden] { display:none; }
 </style>
   <style>:root { --accent:#205f9f; --accent-2:#4a90e2; --panel-2:#edf5fd; --bg:#f5f8fb; --gold:#4a90e2; }
 .aiscia-logo, .certificate-page::before, .cert-preview::before {
@@ -696,7 +706,7 @@ body .certificate-page { height:auto; min-height:70vh; }
       <p class="eyebrow">Grade 8 microscopy training</p>
       <img class="aiscia-logo" src="assets/hackathon/aiscia.webp" alt="AISCIA Informatics">
       <h1>Bubble Stability Training Lab</h1>
-      <p class="intro">Play through six quick missions to practice spotting bubble density, size, coalescence, drainage, collapse, and whether model-predicted frames look physically plausible.</p>
+      <p class="intro">Learn to read foam under a microscope and judge a predicted frame.</p>
     </div>
     <section class="score-panel" aria-label="Training progress">
       <span class="score-label">Expert points</span>
@@ -727,18 +737,20 @@ body .certificate-page { height:auto; min-height:70vh; }
   </section>
 
   <main>
-    <nav class="module-tabs" aria-label="Tutorial modules">
-      <button class="tab" data-module="hackathon">Hackathon</button>
-      <button class="tab active" data-module="detective">Bubble Detective</button>
-      <button class="tab" data-module="stable">Stable or Unstable?</button>
-      <button class="tab" data-module="change">Find the Change</button>
-      <button class="tab" data-module="duel">Prediction Duel</button>
-      <button class="tab" data-module="bingo">Traits Bingo</button>
-      <button class="tab" data-module="judge">Model Judge</button>
-      <button class="tab" data-module="science">Science Background</button>
-      <button class="tab" data-module="report">Daily Report</button>
-      <button class="tab" data-module="mastery">Mastery Test</button>
+    <nav class="module-tabs learning-path" aria-label="Learning path">
+      <button class="tab active" data-module="science">1. Science</button>
+      <button class="tab" data-module="training">2. Training</button>
+      <button class="tab" data-module="mastery">3. Test</button>
+      <button class="tab" data-module="quiz">4. Quiz</button>
     </nav>
+    <nav class="extra-tools" aria-label="Event and progress"><a href="#hackathon">Pair hackathon</a><a href="#report">Daily report</a></nav>
+    <label id="gamePicker" hidden>Training game
+      <select id="trainingGame">
+        <option value="detective">Bubble Detective</option><option value="stable">Stable or Unstable?</option>
+        <option value="change">Find the Change</option><option value="duel">Prediction Duel</option>
+        <option value="bingo">Traits Bingo</option><option value="judge">Model Judge</option>
+      </select>
+    </label>
 
     <button id="pairClock" hidden></button>
     <section id="hackathon" class="module">
@@ -775,7 +787,7 @@ body .certificate-page { height:auto; min-height:70vh; }
       </div>
       <p role="status" id="pairStatus"></p>
     </section>
-    <section id="detective" class="module active">
+    <section id="detective" class="module">
       <div class="module-copy">
         <h2>Bubble Detective</h2>
         <p>Look at one microscopy-style image. Choose the trait that best describes what you see.</p>
@@ -910,14 +922,21 @@ body .certificate-page { height:auto; min-height:70vh; }
       </div>
     </section>
 
-    <section id="science" class="module">
+    <section id="science" class="module active">
       <div class="module-copy">
         <h2>Science Background</h2>
-        <p>Learn the paper-based science with quick True or False cards. Guess first, then reveal the right answer and a short explanation.</p>
       </div>
-      <div id="paperMissionGrid" class="paper-mission-grid" aria-label="Science background true or false cards"></div>
+      <figure class="science-reader">
+        <img id="scienceCard" src="assets/true-false-cards/tiny-helper-card-01.jpg" alt="Tiny Helpers learning card">
+        <figcaption id="scienceCaption" aria-live="polite">Card 1 of 16 · Tiny Helpers</figcaption>
+      </figure>
+      <div class="button-row"><button id="prevScience" disabled>Previous card</button><button id="nextScience">Next card</button><a class="button-link" href="#training">Start training</a></div>
+    </section>
+    <section id="quiz" class="module">
+      <h2>True or False Quiz</h2>
+      <div id="paperMissionGrid" class="paper-mission-grid" aria-label="True or false questions"></div>
       <p id="paperMissionFeedback" class="feedback" aria-live="polite"></p>
-      <button id="resetPaperMissions" class="secondary">Shuffle science cards</button>
+      <button id="resetPaperMissions" class="secondary">Shuffle quiz</button>
     </section>
 
     <section id="report" class="module">
@@ -962,7 +981,7 @@ body .certificate-page { height:auto; min-height:70vh; }
     <section id="mastery" class="module">
       <div class="module-copy">
         <h2>Mastery Test</h2>
-        <p>When she is ready, she can take the 10-question Level 2 mastery test. The passing standard is 100%, with shuffled retakes until every core concept is mastered before moving to the next level.</p>
+        <p>Score 10 out of 10 to earn your Level 2 certificate. You can retake the shuffled test.</p>
       </div>
       <div class="test-launch">
         <div>
@@ -1034,7 +1053,7 @@ const moduleNames = {
   duel: "Prediction Duel",
   bingo: "Bubble Traits Bingo",
   judge: "Model Judge",
-  paper: "Science Background"
+  paper: "True or False Quiz"
 };
 const paperHints = {
   dense: "Paper clue: small, crowded bubbles can be a sign of strong starting foam, but stability still needs time.",
@@ -1234,14 +1253,45 @@ const introSlides = [
   }
 ];
 
-tabs.forEach((tab) => {
-  tab.addEventListener("click", () => {
-    tabs.forEach((item) => item.classList.remove("active"));
-    modules.forEach((item) => item.classList.remove("active"));
-    tab.classList.add("active");
-    document.getElementById(tab.dataset.module).classList.add("active");
+const trainingGame = document.getElementById("trainingGame");
+const gameIds = Array.from(trainingGame.options, option => option.value);
+function showLearningStep() {
+  const route = location.hash.slice(1);
+  const id = route === "training" ? trainingGame.value :
+    Array.from(modules).some(section => section.id === route) ? route : "science";
+  const training = gameIds.includes(id);
+  if (training) trainingGame.value = id;
+  document.getElementById("gamePicker").hidden = !training;
+  modules.forEach(section => section.classList.toggle("active", section.id === id));
+  tabs.forEach(tab => {
+    const selected = tab.dataset.module === (training ? "training" : id);
+    tab.classList.toggle("active", selected);
+    if (selected) tab.setAttribute("aria-current","step");
+    else tab.removeAttribute("aria-current");
   });
-});
+}
+tabs.forEach(tab => tab.onclick = () => { location.hash = tab.dataset.module; });
+trainingGame.onchange = () => { location.hash = trainingGame.value; };
+window.addEventListener("hashchange", showLearningStep);
+showLearningStep();
+
+const scienceTopics = ["Tiny Helpers","Gas Choice","Bubble Time-Lapse","What Changes Stability",
+  "What a Foam Is","How Foam Fails","Why Small Bubbles Matter","Bubble Helpers",
+  "What Makes Foam Struggle","What Can Change Stability","Half-Life and Gas Choice","Watching Over Time",
+  "Tiny Particle Clue","Foam Generation","Particle Loss","Useful Paper Figures"];
+let scienceIndex = 0;
+function turnScienceCard(step) {
+  scienceIndex = Math.min(scienceTopics.length - 1, Math.max(0, scienceIndex + step));
+  const n = scienceIndex + 1;
+  const image = document.getElementById("scienceCard");
+  image.src = "assets/true-false-cards/tiny-helper-card-" + String(n).padStart(2, "0") + ".jpg";
+  image.alt = scienceTopics[scienceIndex] + " learning card";
+  document.getElementById("scienceCaption").textContent = "Card " + n + " of " + scienceTopics.length + " · " + scienceTopics[scienceIndex];
+  document.getElementById("prevScience").disabled = scienceIndex === 0;
+  document.getElementById("nextScience").disabled = n === scienceTopics.length;
+}
+document.getElementById("prevScience").onclick = () => turnScienceCard(-1);
+document.getElementById("nextScience").onclick = () => turnScienceCard(1);
 
 function updateScore(points) {
   state.score += points;
@@ -1780,7 +1830,6 @@ function renderPaperMissions() {
     const card = document.createElement("article");
     card.className = `paper-mission ${state.paperMissions.has(mission.id) ? "locked" : ""}`;
     card.innerHTML = `
-      <img src="${mission.image}" alt="${mission.title} learning card" loading="lazy">
       <p class="eyebrow">${mission.title}</p>
       <h3>${mission.statement}</h3>
       <div class="button-row true-false-actions"></div>
@@ -1878,7 +1927,6 @@ setupDuel();
 setupBingo();
 setupJudge();
 renderPaperMissions();
-startIntro(false);
 </script>
   <script>(() => {
   const el = id => document.getElementById(id);
@@ -1886,7 +1934,7 @@ startIntro(false);
   const stages = ["Learn", "Spot clues", "Compare", "Judge"];
   let pair, entryFile;
   try { pair = JSON.parse(localStorage.getItem(key)); } catch {}
-  const openGame = id => document.querySelector('[data-module="' + id + '"]').click();
+  const openGame = id => { location.hash = id; };
   function save() {
     try { localStorage.setItem(key, JSON.stringify(pair)); }
     catch { el("pairStatus").textContent = "Draft storage is unavailable. Keep this page open until you download your entry."; }
@@ -2017,7 +2065,6 @@ startIntro(false);
   window.addEventListener("afterprint",()=>document.body.classList.remove("printPair"));
   render(); if (pair?.finished) prepareEntry();
   setInterval(clock,1000);
-  if (location.hash === "#hackathon") { closeIntro(); openGame("hackathon"); }
 })();
 </script>
 </body>

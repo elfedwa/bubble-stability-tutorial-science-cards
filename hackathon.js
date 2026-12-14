@@ -4,7 +4,7 @@
   const stages = ["Learn", "Spot clues", "Compare", "Judge"];
   let pair, entryFile;
   try { pair = JSON.parse(localStorage.getItem(key)); } catch {}
-  const openGame = id => document.querySelector('[data-module="' + id + '"]').click();
+  const openGame = id => { location.hash = id; };
   function save() {
     try { localStorage.setItem(key, JSON.stringify(pair)); }
     catch { el("pairStatus").textContent = "Draft storage is unavailable. Keep this page open until you download your entry."; }
@@ -135,5 +135,4 @@
   window.addEventListener("afterprint",()=>document.body.classList.remove("printPair"));
   render(); if (pair?.finished) prepareEntry();
   setInterval(clock,1000);
-  if (location.hash === "#hackathon") { closeIntro(); openGame("hackathon"); }
 })();

@@ -13,7 +13,7 @@
       <p class="eyebrow">Grade 8 microscopy training</p>
       <img class="aiscia-logo" src="assets/hackathon/aiscia.webp" alt="AISCIA Informatics">
       <h1>Bubble Stability Training Lab</h1>
-      <p class="intro">Play through six quick missions to practice spotting bubble density, size, coalescence, drainage, collapse, and whether model-predicted frames look physically plausible.</p>
+      <p class="intro">Learn to read foam under a microscope and judge a predicted frame.</p>
     </div>
     <section class="score-panel" aria-label="Training progress">
       <span class="score-label">Expert points</span>
@@ -44,18 +44,20 @@
   </section>
 
   <main>
-    <nav class="module-tabs" aria-label="Tutorial modules">
-      <button class="tab" data-module="hackathon">Hackathon</button>
-      <button class="tab active" data-module="detective">Bubble Detective</button>
-      <button class="tab" data-module="stable">Stable or Unstable?</button>
-      <button class="tab" data-module="change">Find the Change</button>
-      <button class="tab" data-module="duel">Prediction Duel</button>
-      <button class="tab" data-module="bingo">Traits Bingo</button>
-      <button class="tab" data-module="judge">Model Judge</button>
-      <button class="tab" data-module="science">Science Background</button>
-      <button class="tab" data-module="report">Daily Report</button>
-      <button class="tab" data-module="mastery">Mastery Test</button>
+    <nav class="module-tabs learning-path" aria-label="Learning path">
+      <button class="tab active" data-module="science">1. Science</button>
+      <button class="tab" data-module="training">2. Training</button>
+      <button class="tab" data-module="mastery">3. Test</button>
+      <button class="tab" data-module="quiz">4. Quiz</button>
     </nav>
+    <nav class="extra-tools" aria-label="Event and progress"><a href="#hackathon">Pair hackathon</a><a href="#report">Daily report</a></nav>
+    <label id="gamePicker" hidden>Training game
+      <select id="trainingGame">
+        <option value="detective">Bubble Detective</option><option value="stable">Stable or Unstable?</option>
+        <option value="change">Find the Change</option><option value="duel">Prediction Duel</option>
+        <option value="bingo">Traits Bingo</option><option value="judge">Model Judge</option>
+      </select>
+    </label>
 
     <button id="pairClock" hidden></button>
     <section id="hackathon" class="module">
@@ -92,7 +94,7 @@
       </div>
       <p role="status" id="pairStatus"></p>
     </section>
-    <section id="detective" class="module active">
+    <section id="detective" class="module">
       <div class="module-copy">
         <h2>Bubble Detective</h2>
         <p>Look at one microscopy-style image. Choose the trait that best describes what you see.</p>
@@ -227,14 +229,21 @@
       </div>
     </section>
 
-    <section id="science" class="module">
+    <section id="science" class="module active">
       <div class="module-copy">
         <h2>Science Background</h2>
-        <p>Learn the paper-based science with quick True or False cards. Guess first, then reveal the right answer and a short explanation.</p>
       </div>
-      <div id="paperMissionGrid" class="paper-mission-grid" aria-label="Science background true or false cards"></div>
+      <figure class="science-reader">
+        <img id="scienceCard" src="assets/true-false-cards/tiny-helper-card-01.jpg" alt="Tiny Helpers learning card">
+        <figcaption id="scienceCaption" aria-live="polite">Card 1 of 16 · Tiny Helpers</figcaption>
+      </figure>
+      <div class="button-row"><button id="prevScience" disabled>Previous card</button><button id="nextScience">Next card</button><a class="button-link" href="#training">Start training</a></div>
+    </section>
+    <section id="quiz" class="module">
+      <h2>True or False Quiz</h2>
+      <div id="paperMissionGrid" class="paper-mission-grid" aria-label="True or false questions"></div>
       <p id="paperMissionFeedback" class="feedback" aria-live="polite"></p>
-      <button id="resetPaperMissions" class="secondary">Shuffle science cards</button>
+      <button id="resetPaperMissions" class="secondary">Shuffle quiz</button>
     </section>
 
     <section id="report" class="module">
@@ -279,7 +288,7 @@
     <section id="mastery" class="module">
       <div class="module-copy">
         <h2>Mastery Test</h2>
-        <p>When she is ready, she can take the 10-question Level 2 mastery test. The passing standard is 100%, with shuffled retakes until every core concept is mastered before moving to the next level.</p>
+        <p>Score 10 out of 10 to earn your Level 2 certificate. You can retake the shuffled test.</p>
       </div>
       <div class="test-launch">
         <div>

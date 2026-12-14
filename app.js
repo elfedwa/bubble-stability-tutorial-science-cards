@@ -37,7 +37,7 @@ const moduleNames = {
   duel: "Prediction Duel",
   bingo: "Bubble Traits Bingo",
   judge: "Model Judge",
-  paper: "Science Background"
+  paper: "True or False Quiz"
 };
 const paperHints = {
   dense: "Paper clue: small, crowded bubbles can be a sign of strong starting foam, but stability still needs time.",
@@ -237,14 +237,45 @@ const introSlides = [
   }
 ];
 
-tabs.forEach((tab) => {
-  tab.addEventListener("click", () => {
-    tabs.forEach((item) => item.classList.remove("active"));
-    modules.forEach((item) => item.classList.remove("active"));
-    tab.classList.add("active");
-    document.getElementById(tab.dataset.module).classList.add("active");
+const trainingGame = document.getElementById("trainingGame");
+const gameIds = Array.from(trainingGame.options, option => option.value);
+function showLearningStep() {
+  const route = location.hash.slice(1);
+  const id = route === "training" ? trainingGame.value :
+    Array.from(modules).some(section => section.id === route) ? route : "science";
+  const training = gameIds.includes(id);
+  if (training) trainingGame.value = id;
+  document.getElementById("gamePicker").hidden = !training;
+  modules.forEach(section => section.classList.toggle("active", section.id === id));
+  tabs.forEach(tab => {
+    const selected = tab.dataset.module === (training ? "training" : id);
+    tab.classList.toggle("active", selected);
+    if (selected) tab.setAttribute("aria-current","step");
+    else tab.removeAttribute("aria-current");
   });
-});
+}
+tabs.forEach(tab => tab.onclick = () => { location.hash = tab.dataset.module; });
+trainingGame.onchange = () => { location.hash = trainingGame.value; };
+window.addEventListener("hashchange", showLearningStep);
+showLearningStep();
+
+const scienceTopics = ["Tiny Helpers","Gas Choice","Bubble Time-Lapse","What Changes Stability",
+  "What a Foam Is","How Foam Fails","Why Small Bubbles Matter","Bubble Helpers",
+  "What Makes Foam Struggle","What Can Change Stability","Half-Life and Gas Choice","Watching Over Time",
+  "Tiny Particle Clue","Foam Generation","Particle Loss","Useful Paper Figures"];
+let scienceIndex = 0;
+function turnScienceCard(step) {
+  scienceIndex = Math.min(scienceTopics.length - 1, Math.max(0, scienceIndex + step));
+  const n = scienceIndex + 1;
+  const image = document.getElementById("scienceCard");
+  image.src = "assets/true-false-cards/tiny-helper-card-" + String(n).padStart(2, "0") + ".jpg";
+  image.alt = scienceTopics[scienceIndex] + " learning card";
+  document.getElementById("scienceCaption").textContent = "Card " + n + " of " + scienceTopics.length + " · " + scienceTopics[scienceIndex];
+  document.getElementById("prevScience").disabled = scienceIndex === 0;
+  document.getElementById("nextScience").disabled = n === scienceTopics.length;
+}
+document.getElementById("prevScience").onclick = () => turnScienceCard(-1);
+document.getElementById("nextScience").onclick = () => turnScienceCard(1);
 
 function updateScore(points) {
   state.score += points;
@@ -783,7 +814,6 @@ function renderPaperMissions() {
     const card = document.createElement("article");
     card.className = `paper-mission ${state.paperMissions.has(mission.id) ? "locked" : ""}`;
     card.innerHTML = `
-      <img src="${mission.image}" alt="${mission.title} learning card" loading="lazy">
       <p class="eyebrow">${mission.title}</p>
       <h3>${mission.statement}</h3>
       <div class="button-row true-false-actions"></div>
@@ -881,4 +911,3 @@ setupDuel();
 setupBingo();
 setupJudge();
 renderPaperMissions();
-startIntro(false);
