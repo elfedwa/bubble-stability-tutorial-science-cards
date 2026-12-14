@@ -21,7 +21,7 @@
       <span id="rank">New observer</span>
       <span id="savedStatus" class="saved-status">Score saved locally</span>
       <div class="score-actions">
-        <button id="playIntro" class="small-button">Intro</button>
+        <button id="playIntro" class="small-button">Watch foam clip</button>
         <button id="resetScore" class="small-button">Reset</button>
       </div>
     </section>
@@ -29,12 +29,13 @@
 
   <section id="introOverlay" class="intro-overlay" aria-labelledby="introTitle" aria-modal="true" role="dialog">
     <div class="intro-modal">
-      <canvas id="introCanvas" width="720" height="400" aria-label="Animated bubble stability intro"></canvas>
+      <video id="foamIntro" controls playsinline muted preload="none" style="width:100%;height:auto" poster="assets/hackathon/frame-61.jpg">
+        <source src="assets/foam-library/intro.webm" type="video/webm">
+      </video>
       <div class="intro-script">
-        <p class="eyebrow">60 second mission briefing</p>
-        <h2 id="introTitle">How to read a bubble frame</h2>
-        <p id="introCaption">First, scan how crowded the bubbles are. Packed tiny bubbles can mean a fresh, dense foam.</p>
-        <div class="intro-progress" aria-hidden="true"><span id="introProgress"></span></div>
+        <p class="eyebrow">Real microscopy · slow playback</p>
+        <h2 id="introTitle">Follow one bubble</h2>
+        <p>Look for one wall you can follow. Pause as the foam changes and compare the outlines on either side.</p>
         <div class="button-row">
           <button id="skipIntro">Start training</button>
           <button id="replayIntro" class="secondary">Replay</button>
@@ -97,10 +98,10 @@
     <section id="detective" class="module">
       <div class="module-copy">
         <h2>Bubble Detective</h2>
-        <p>Look at one microscopy-style image. Choose the trait that best describes what you see.</p>
+        <p>Look at a recorded foam frame. Choose the observation you can support.</p>
       </div>
       <div class="game-grid two">
-        <canvas id="detectiveCanvas" width="520" height="360" aria-label="Synthetic bubble microscopy image"></canvas>
+        <canvas id="detectiveCanvas" width="520" height="360" aria-label="Recorded foam microscopy image"></canvas>
         <div class="control-card">
           <p id="detectivePaperHint" class="paper-hint"></p>
           <p id="detectivePrompt" class="challenge"></p>

@@ -1,7 +1,5 @@
 const state = {
   score: 0,
-  introTimer: null,
-  introStartedAt: 0,
   introSeen: false,
   dailyLog: null,
   detective: null,
@@ -214,29 +212,6 @@ const realImageByKind = {
   }
 };
 const realImageCache = {};
-const introSlides = [
-  {
-    caption: "First, scan how crowded the bubbles are. Packed tiny bubbles can mean a fresh, dense foam.",
-    kind: "dense"
-  },
-  {
-    caption: "Next, check bubble size. Bigger bubbles often appear when smaller bubbles merge.",
-    kind: "large"
-  },
-  {
-    caption: "Look for coalescence: stretched or lumpy bubbles are clues that walls between bubbles broke.",
-    kind: "coalesced"
-  },
-  {
-    caption: "Drainage shows up as darker thin channels where liquid has moved away.",
-    kind: "drained"
-  },
-  {
-    caption: "Collapse makes empty patches. A good prediction should show this gradually, not by magic.",
-    kind: "collapsed"
-  }
-];
-
 const trainingGame = document.getElementById("trainingGame");
 const gameIds = Array.from(trainingGame.options, option => option.value);
 function showLearningStep() {
@@ -617,42 +592,20 @@ function drawImagePlaceholder(ctx, w, h, message) {
   ctx.fillText(message, 28, Math.max(48, h / 2));
 }
 
-function drawIntroFrame(progress) {
-  const canvas = document.getElementById("introCanvas");
-  const slideIndex = Math.min(introSlides.length - 1, Math.floor(progress * introSlides.length));
-  const slide = introSlides[slideIndex];
-  drawScene(canvas, makeScene(slide.kind), { label: `Clue ${slideIndex + 1}: ${slide.kind}` });
-  document.getElementById("introCaption").textContent = slide.caption;
-  document.getElementById("introProgress").style.width = `${Math.round(progress * 100)}%`;
-}
-
-function startIntro(force = false) {
-  const overlay = document.getElementById("introOverlay");
-  if (!force && state.introSeen) return;
-  overlay.classList.add("active");
-  state.introStartedAt = performance.now();
-  clearInterval(state.introTimer);
-  state.introTimer = setInterval(() => {
-    const elapsed = performance.now() - state.introStartedAt;
-    const progress = Math.min(1, elapsed / 12000);
-    drawIntroFrame(progress);
-    if (progress >= 1) {
-      clearInterval(state.introTimer);
-      document.getElementById("introProgress").style.width = "100%";
-    }
-  }, 120);
-  drawIntroFrame(0);
+function startIntro() {
+  const video = document.getElementById("foamIntro");
+  document.getElementById("introOverlay").classList.add("active");
+  video.currentTime = 0;
+  video.play().catch(() => { /* Native controls remain available. */ });
+  document.getElementById("skipIntro").focus();
 }
 
 function closeIntro() {
-  clearInterval(state.introTimer);
+  document.getElementById("foamIntro").pause();
   document.getElementById("introOverlay").classList.remove("active");
   state.introSeen = true;
-  try {
-    localStorage.setItem(introKey, "yes");
-  } catch (error) {
-    // The intro still works when local storage is unavailable.
-  }
+  try { localStorage.setItem(introKey, "yes"); } catch {}
+  location.hash = "training";
 }
 
 function loadIntroSeen() {
@@ -671,18 +624,21 @@ function setFeedback(id, text, ok) {
 
 function setupDetective() {
   const cases = [
-    ["dense", "Which clue is strongest?", "High density", "Many tiny bubbles are packed close together."],
-    ["large", "Which clue is strongest?", "Large bubbles", "Big bubbles often mean smaller bubbles have merged."],
-    ["coalesced", "Which clue is strongest?", "Coalescence", "Merged bubbles make stretched or lumpy shapes."],
-    ["drained", "Which clue is strongest?", "Drainage", "Long darker channels show liquid has thinned or moved."],
-    ["collapsed", "Which clue is strongest?", "Collapse patch", "The empty dark patch is a local collapse zone."]
+    ["a-164", "What can you trace between neighbors?", "Shared bubble walls", "Dark borders meet at junctions around each region."],
+    ["c-161", "How do the bubble sizes compare?", "Mixed sizes", "Several small bubbles fit along the edge of a much larger one."],
+    ["c-260", "Which size clue stands out?", "Mixed sizes", "Large interiors sit beside small pockets with separate borders."],
+    ["d-110", "Which feature helps you count separate regions?", "Shared bubble walls", "Follow each border around a region before counting it."],
+    ["a-264", "What is visible across most of this field?", "Few visible outlines", "Very few boundaries can be traced. More frames would help explain why."],
+    ["d-210", "Where do neighboring bubbles meet?", "Shared bubble walls", "The dark lines outline adjacent regions."]
   ];
   const selected = choice(cases);
   state.detective = selected;
-  drawScene(document.getElementById("detectiveCanvas"), makeScene(selected[0]));
-  document.getElementById("detectivePaperHint").textContent = paperHints[selected[0]];
+  drawScene(document.getElementById("detectiveCanvas"), {src:"assets/foam-library/"+selected[0]+".jpg"});
+  document.getElementById("detectivePaperHint").textContent = "Recorded foam · Run " + selected[0][0].toUpperCase() + " · Frame " + selected[0].slice(2);
   document.getElementById("detectivePrompt").textContent = selected[1];
-  const options = [selected[2], ...traits.filter((trait) => trait !== selected[2]).sort(() => 0.5 - Math.random()).slice(0, 3)].sort(() => 0.5 - Math.random());
+  const options = [selected[2], "No visible foam or borders", "Exactly equal sizes", "Only straight parallel lines"]
+    .map(value => ({value, order:Math.random()})).sort((a,b) => a.order-b.order).map(item => item.value);
+  if (selected[0] === "a-264") options[options.indexOf("No visible foam or borders")] = "Crowded wall network";
   const wrap = document.getElementById("detectiveOptions");
   wrap.innerHTML = "";
   options.forEach((option) => {
@@ -863,7 +819,9 @@ document.getElementById("resetPaperMissions").addEventListener("click", () => {
 document.getElementById("resetScore").addEventListener("click", resetSavedScore);
 document.getElementById("playIntro").addEventListener("click", () => startIntro(true));
 document.getElementById("skipIntro").addEventListener("click", closeIntro);
-document.getElementById("replayIntro").addEventListener("click", () => startIntro(true));
+document.getElementById("replayIntro").addEventListener("click", startIntro);
+document.querySelector('[data-module="training"]').addEventListener("click", () => { if (!state.introSeen) startIntro(); });
+document.querySelector('#science a[href="#training"]').addEventListener("click", () => { if (!state.introSeen) startIntro(); });
 document.getElementById("generateReport").addEventListener("click", refreshReport);
 document.getElementById("copyReport").addEventListener("click", copyReport);
 document.getElementById("downloadReport").addEventListener("click", downloadReport);
