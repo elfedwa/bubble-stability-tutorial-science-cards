@@ -1,0 +1,38 @@
+name: Check public tutorial
+on: workflow_dispatch
+permissions: {}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fetch the public app and classroom assets without signing in
+        shell: python
+        run: |
+          from concurrent.futures import ThreadPoolExecutor
+          from urllib.request import urlopen
+          import re
+
+          base = "https://elfedwa.github.io/bubble-stability-tutorial-science-cards/"
+          def fetch(path):
+              with urlopen(base + path, timeout=20) as response:
+                  assert response.status == 200, path
+                  return response.read()
+
+          assert b"Bubble Stability Training Lab" in fetch("")
+          assert b"Bubble Stability Training Lab" in fetch("tablet.html")
+          assert b"printCertificate" in fetch("intern-test.html")
+          for path in ["app.js", "hackathon.js", "styles.css", "hackathon.css"]:
+              assert len(fetch(path)) > 100, path
+          assert fetch("assets/hackathon/practice-qr.png").startswith(b"\x89PNG")
+          assert fetch("assets/hackathon/practice-poster.pdf").startswith(b"%PDF")
+          manifest = fetch("foam-runs.js").decode()
+          frames = {f"assets/foam-library/{run}-{n}.jpg"
+                    for run, group in re.findall(r"([a-z]+):\s*\[([\d, ]+)\]", manifest)
+                    for n in re.findall(r"\d+", group)}
+          assert len(frames) == 50, f"Expected 50 frames, found {len(frames)}"
+          def check_frame(path):
+              assert fetch(path).startswith(b"\xff\xd8\xff"), path
+          with ThreadPoolExecutor(max_workers=5) as pool:
+              list(pool.map(check_frame, sorted(frames)))
+          print("Public tutorial, tablet page, test, QR, poster and all 50 frame files passed.")
